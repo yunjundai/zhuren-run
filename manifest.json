@@ -1,0 +1,14 @@
+{
+  "name": "竹仁跑跑",
+  "short_name": "竹仁跑跑",
+  "description": "運動會大亂鬥！繞操場跑三圈，把考卷小怪、怪人、段考大魔王全部打飛！",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#0f0a1c",
+  "theme_color": "#1a1030",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>竹仁跑跑</title>
+<style>
+  /* ============================================================
+     樣式：畫布滿版、像素放大、禁止手機捲動與縮放
+     ============================================================ */
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: #192231;
+    touch-action: none;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  }
+  #game {
+    position: fixed; inset: 0;
+    width: 100vw; height: 100vh; height: 100dvh;
+    display: block;
+    image-rendering: pixelated;      /* 放大時保留像素邊緣 */
+    image-rendering: crisp-edges;
+  }
+  .overlay {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 16px; box-sizing: border-box;
+    color: #FFF8ED; text-align: center;
+    background: rgba(25, 34, 49, 0.6);
+  }
+  .hidden { display: none !important; }
+  .title {
+    margin: 0; font-size: clamp(44px, 11vw, 76px); font-weight: 900; letter-spacing: 0.12em;
+    color: #F5D000;
+    text-shadow: 4px 4px 0 #192231, -3px 0 0 #192231, 3px 0 0 #192231, 0 -3px 0 #192231, 0 3px 0 #192231;
+  }
+  .sub  { font-size: 18px; text-shadow: 2px 2px 0 #192231; }
+  .hint { font-size: 14px; opacity: 0.85; line-height: 1.6; text-shadow: 1px 1px 0 #192231; }
+  .chars { display: flex; gap: 16px; }
+  .card {
+    font-family: inherit; font-size: 18px; font-weight: bold; color: #FFF8ED;
+    background: rgba(255, 248, 237, 0.12);
+    border: 4px solid rgba(255, 248, 237, 0.35);
+    padding: 8px 8px 6px; cursor: pointer;
+  }
+  .card img { width: 128px; height: 128px; display: block; image-rendering: pixelated; }
+  .card.sel { border-color: #F5D000; background: rgba(245, 208, 0, 0.22); }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn {
+    font-family: inherit; font-size: 22px; font-weight: 900; cursor: pointer;
+    color: #192231; background: #F5D000;
+    border: 4px solid #192231; padding: 8px 26px;
+    box-shadow: inset -4px -4px 0 #C89424, 4px 4px 0 #192231;
+  }
+  .btn.alt { background: #1FB5B5; box-shadow: inset -4px -4px 0 #17777E, 4px 4px 0 #192231; }
+  .btn:active { transform: translate(2px, 2px); box-shadow: inset -4px -4px 0 #C89424; }
+  #bigText {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+    font-size: clamp(80px, 24vw, 170px); font-weight: 900; color: #FFF8ED;
+    text-shadow: 6px 6px 0 #192231, -4px 0 0 #192231, 4px 0 0 #192231, 0 -4px 0 #192231, 0 4px 0 #192231;
+  }
+  #toast {
+    position: fixed; left: 0; right: 0; top: 26%;
+    text-align: center; pointer-events: none;
+    font-size: clamp(30px, 8vw, 52px); font-weight: 900; color: #F5D000;
+    text-shadow: 4px 4px 0 #192231, -3px 0 0 #192231, 3px 0 0 #192231, 0 -3px 0 #192231, 0 3px 0 #192231;
+    opacity: 0;
+  }
+  #toast.show { animation: toast 1.4s ease-out forwards; }
+  @keyframes toast {
+    0%   { opacity: 0; transform: scale(1.6); }
+    15%  { opacity: 1; transform: scale(1); }
+    75%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-20px); }
+  }
+  .resultTime { font-size: 40px; font-weight: 900; color: #F5D000; text-shadow: 3px 3px 0 #192231; }
+  #resultImg { width: 128px; height: 128px; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<!-- 載入畫面 -->
+<div id="loading" class="overlay"><div class="sub">素材載入中⋯</div></div>
+
+<!-- 開始畫面：選角色 -->
+<div id="menu" class="overlay hidden">
+  <h1 class="title">竹仁跑跑</h1>
+  <div class="sub">繞操場跑三圈！選一位跑者</div>
+  <div class="chars">
+    <button class="card sel" data-char="boy"><img src="assets/characters/boy/portrait.png" alt="">阿仁</button>
+    <button class="card" data-char="girl"><img src="assets/characters/girl/portrait.png" alt="">小竹</button>
+  </div>
+  <button class="btn" id="startBtn">開始</button>
+  <div class="hint">電腦：← → 換跑道（Enter 開始）<br>手機：用左半邊螢幕的搖桿左右推</div>
+</div>
+
+<!-- 終點畫面 -->
+<div id="result" class="overlay hidden">
+  <h1 class="title">終點！</h1>
+  <img id="resultImg" alt="">
+  <div class="sub">跑完三圈的時間</div>
+  <div class="resultTime" id="resultTime">0:00.0</div>
+  <div class="btns">
+    <button class="btn" id="retryBtn">再玩一次</button>
+    <button class="btn alt" id="menuBtn">換角色</button>
+  </div>
+</div>
+
+<div id="bigText" class="hidden"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   第 1 章：遊戲設定參數
+   想調整遊戲手感，優先改這裡的數字
+   ============================================================ */
+const CONFIG = {
+  LAPS: 3,                 // 總圈數
+  LAP_SECONDS: 30,         // 跑完一圈大約幾秒
+  SEG_LEN: 200,            // 每一小段跑道的長度（遊戲世界單位）
+  ROAD_W: 1800,            // 跑道半寬（從中心到邊緣）
+  CAM_H: 900,              // 鏡頭離地高度
+  FOV: 100,                // 視角（度）
+  DRAW_DIST: 160,          // 往前畫幾段跑道
+  LANE_SWITCH_TIME: 0.15,  // 換一條跑道要幾秒
+  JOY_RADIUS: 20,          // 搖桿圓點最多能推多遠（低解析度像素）
+  JOY_TRIGGER: 0.4,        // 推超過半徑的 40% 就換道
+  JOY_RESET: 0.2,          // 回到 20% 以內才能再換下一次
+  SHORT_SIDE: 200,         // 畫面短邊的低解析度像素數（越小像素越大顆）
+  RUMBLE_LEN: 3,           // 幾段跑道換一次深淺色
+  CURVE: -3,               // 彎道強度（負數 = 往左彎，操場是逆時針跑）
+};
+
+// 由上面參數推算出來的數值
+const CAM_DEPTH = 1 / Math.tan((CONFIG.FOV / 2) * Math.PI / 180); // 投影深度
+const PLAYER_Z  = CONFIG.CAM_H * CAM_DEPTH;      // 跑者站在鏡頭前方多遠
+const LAP_SEGS  = 400;                            // 一圈有幾段
+const LAP_LEN   = LAP_SEGS * CONFIG.SEG_LEN;      // 一圈的長度
+const SPEED     = LAP_LEN / CONFIG.LAP_SECONDS;   // 跑步速度
+const START_SEG = Math.floor(PLAYER_Z / CONFIG.SEG_LEN); // 起跑線所在的段
+const LANE_X    = [-2 / 3, 0, 2 / 3];             // 三條跑道中心（-1 ~ 1 的比例）
+
+// 顏色：取自像素素材的調色盤，讓跑道和素材風格一致
+const COLORS = {
+  skyTop:  "#74B6E1",
+  grassA:  "#6BA061", grassB: "#8DB76A",
+  roadA:   "#CC6660", roadB:  "#B95555",
+  curbA:   "#FFF8ED", curbB:  "#638696",
+  line:    "#FFF8ED",
+  black:   "#192231",
+};
+
+/* ============================================================
+   第 2 章：美術素材載入
+   ============================================================ */
+const NPC_DEFS = [
+  { id: "npc_red",     name: "阿傑",     speed: 0.95, start: 800  },
+  { id: "npc_green",   name: "胖虎",     speed: 0.88, start: 400  },
+  { id: "npc_blue",    name: "小晴",     speed: 0.97, start: 1900 },
+  { id: "npc_orange",  name: "圓圓",     speed: 0.92, start: 2800 },
+  { id: "npc_teacher", name: "體育老師", speed: 0.99, start: 4200 },
+];
+
+const ASSET_PATHS = {
+  boy_run:   "assets/characters/boy/run_back.png",
+  boy_left:  "assets/characters/boy/lean_left.png",
+  boy_right: "assets/characters/boy/lean_right.png",
+  boy_face:  "assets/characters/boy/portrait.png",
+  girl_run:  "assets/characters/girl/run_back.png",
+  girl_left: "assets/characters/girl/lean_left.png",
+  girl_right:"assets/characters/girl/lean_right.png",
+  girl_face: "assets/characters/girl/portrait.png",
+  sky:       "assets/background/sky.png",
+  skyline:   "assets/background/school_skyline.png",
+  joyBase:   "assets/ui/joystick_base.png",
+  joyKnob:   "assets/ui/joystick_knob.png",
+  lapBadge:  "assets/ui/lap_badge.png",
+  progFrame: "assets/ui/progress_frame.png",
+  progFill:  "assets/ui/progress_fill.png",
+  digits:    "assets/ui/digits.png",
+  dust:      "assets/effects/dust.png",
+};
+NPC_DEFS.forEach(n => { ASSET_PATHS[n.id] = `assets/characters/npc/${n.id}/run_back.png`; });
+
+const IMG = {};
+
+function loadImages() {
+  const jobs = Object.entries(ASSET_PATHS).map(([key, src]) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => { IMG[key] = img; resolve(); };
+    img.onerror = () => reject(src);
+    img.src = src;
+  }));
+  return Promise.all(jobs);
+}
+
+/* ============================================================
+   第 3 章：畫布初始化與縮放
+   先畫在低解析度畫布上，再由 CSS 放大成像素風
+   ============================================================ */
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+let W = 0, H = 0;          // 低解析度畫布大小
+let PIX = 1;               // 1 個低解析度像素 = 幾個 CSS 像素
+let HORIZON = 0;           // 地平線高度
+let UX = 0, UY = 0;        // 投影時橫向、縱向的放大倍數
+let PLAYER_H = 48;         // 跑者在畫面上的高度
+const isTouch = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
+
+function resize() {
+  const cw = window.innerWidth, ch = window.innerHeight;
+  PIX = Math.min(cw, ch) / CONFIG.SHORT_SIDE;
+  W = Math.round(cw / PIX);
+  H = Math.round(ch / PIX);
+  canvas.width = W;
+  canvas.height = H;
+  ctx.imageSmoothingEnabled = false;
+
+  HORIZON = Math.round(H * 0.40);
+  UY = H * 0.55;                       // 讓跑者腳底落在畫面 95% 的高度
+  UX = Math.min(W * 0.30, H * 0.36);   // 控制跑道寬度，直式橫式都合適
+
+  // 跑者大小：不超過畫面高 30%，也不超過一條跑道太多，盡量用整數倍放大
+  const laneWidthPx = (2 * CONFIG.ROAD_W / 3) / CONFIG.CAM_H * UX;
+  const want = Math.min(H * 0.30, laneWidthPx * 0.9);
+  PLAYER_H = 48 * Math.max(1, Math.round(want / 48));
+}
+window.addEventListener("resize", resize);
+
+/* ============================================================
+   第 4 章：遊戲狀態
+   ============================================================ */
+const state = {
+  mode: "loading",     // loading → menu → countdown → running → finishing → result
+  char: "boy",         // 選的角色
+  pos: 0,              // 鏡頭在跑道上的位置（跑了多遠）
+  speed: 0,            // 目前速度
+  lane: 1,             // 目標跑道 0 / 1 / 2
+  playerX: 0,          // 跑者實際橫向位置（換道時會慢慢滑過去）
+  leanDir: 0,          // 正在往哪邊換道：-1 左、1 右、0 沒有
+  lap: 1,              // 目前第幾圈
+  elapsed: 0,          // 計時（秒）
+  finishTime: 0,       // 衝線時間
+  countdown: 0,        // 倒數剩幾秒
+  finishT: 0,          // 衝線後經過幾秒（用來減速）
+  animT: 0,            // 跑步動畫時間
+  skyOffset: 0,        // 背景視差捲動量
+  dust: [],            // 揚塵特效
+  npcs: [],            // 陪跑角色
+};
+let frameId = 0;
+
+/* ============================================================
+   第 5 章：跑道資料建立
+   把整條跑道切成很多小段，每段記錄彎曲程度
+   一圈 = 直道 → 彎道 → 直道 → 彎道
+   ============================================================ */
+const segments = [];
+
+const easeIn    = (a, b, p) => a + (b - a) * p * p;
+const easeInOut = (a, b, p) => a + (b - a) * (-Math.cos(p * Math.PI) / 2 + 0.5);
+
+// 彎道形狀：20 段漸漸彎進去、80 段維持、20 段漸漸彎出來
+function curveShape(j) {
+  if (j < 20)  return easeIn(0, CONFIG.CURVE, j / 20);
+  if (j < 100) return CONFIG.CURVE;
+  return easeInOut(CONFIG.CURVE, 0, (j - 100) / 20);
+}
+
+// 一圈裡第 li 段的彎曲程度
+function lapCurve(li) {
+  if (li < 80)  return 0;                   // 直道
+  if (li < 200) return curveShape(li - 80); // 彎道
+  if (li < 280) return 0;                   // 直道
+  return curveShape(li - 280);              // 彎道
+}
+
+function buildTrack() {
+  segments.length = 0;
+  const total = START_SEG + CONFIG.LAPS * LAP_SEGS + CONFIG.DRAW_DIST + 80;
+  for (let i = 0; i < total; i++) {
+    const li = i - START_SEG;
+    let mark = null;
+    if (li >= 0 && li % LAP_SEGS === 0) {
+      const k = li / LAP_SEGS;
+      if (k < CONFIG.LAPS) mark = "lap";      // 起跑線／每圈的線
+      else if (k === CONFIG.LAPS) mark = "finish";
+    }
+    if (li === CONFIG.LAPS * LAP_SEGS + 1) mark = "finish2"; // 終點格子第二排
+    segments.push({
+      index: i,
+      curve: li < 0 ? 0 : lapCurve(li % LAP_SEGS),
+      alt: Math.floor(i / CONFIG.RUMBLE_LEN) % 2 === 0,
+      mark,
+      p1: { z: i * CONFIG.SEG_LEN },
+      p2: { z: (i + 1) * CONFIG.SEG_LEN },
+      visible: false, frame: -1,
+    });
+  }
+}
+
+/* ============================================================
+   第 6 章：跑道繪製（假 3D 投影）
+   ============================================================ */
+
+// 把跑道上的一個點換算成螢幕座標
+function project(p, camX, camZ) {
+  const cx = -camX;
+  const cy = -CONFIG.CAM_H;
+  const cz = p.z - camZ;
+  p.cz = cz;
+  p.scale = CAM_DEPTH / cz;
+  p.sx = Math.round(W / 2 + p.scale * cx * UX);
+  p.sy = Math.round(HORIZON - p.scale * cy * UY);
+  p.sw = Math.round(p.scale * CONFIG.ROAD_W * UX);
+}
+
+// 畫梯形：上下兩條邊的中心點和半寬
+function quad(x1, y1, w1, x2, y2, w2, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x1 - w1, y1);
+  ctx.lineTo(x2 - w2, y2);
+  ctx.lineTo(x2 + w2, y2);
+  ctx.lineTo(x1 + w1, y1);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawSegment(seg) {
+  const a = seg.p1, b = seg.p2;
+
+  // 草地
+  ctx.fillStyle = seg.alt ? COLORS.grassA : COLORS.grassB;
+  ctx.fillRect(0, b.sy, W, a.sy - b.sy);
+
+  // 路緣（白灰交錯）
+  quad(a.sx, a.sy, a.sw * 1.07, b.sx, b.sy, b.sw * 1.07, seg.alt ? COLORS.curbA : COLORS.curbB);
+
+  // PU 跑道（深淺交錯，製造往前跑的感覺）
+  quad(a.sx, a.sy, a.sw, b.sx, b.sy, b.sw, seg.alt ? COLORS.roadA : COLORS.roadB);
+
+  // 跑道線：兩側邊線 + 兩條分道線
+  for (const f of [-1, -1 / 3, 1 / 3, 1]) {
+    const lw1 = Math.max(0.5, a.sw * 0.018), lw2 = Math.max(0.5, b.sw * 0.018);
+    quad(a.sx + f * a.sw, a.sy, lw1, b.sx + f * b.sw, b.sy, lw2, COLORS.line);
+  }
+
+  // 起跑線／每圈的白線
+  if (seg.mark === "lap") {
+    quad(a.sx, a.sy, a.sw, b.sx, b.sy, b.sw, COLORS.line);
+  }
+
+  // 終點線：黑白格子（兩排、每排 8 格）
+  if (seg.mark === "finish" || seg.mark === "finish2") {
+    const cols = 8;
+    const row = seg.mark === "finish" ? 0 : 1;
+    for (let c = 0; c < cols; c++) {
+      const f1 = -1 + (2 * c) / cols, f2 = -1 + (2 * (c + 1)) / cols;
+      const fm = (f1 + f2) / 2, half = (f2 - f1) / 2;
+      quad(a.sx + fm * a.sw, a.sy, half * a.sw, b.sx + fm * b.sw, b.sy, half * b.sw,
+           (c + row) % 2 === 0 ? COLORS.line : COLORS.black);
+    }
+  }
+}
+
+// 天空與遠景（左右重複拼接，轉彎時會視差捲動）
+function tileX(img, offset, y) {
+  const iw = img.width;
+  let x = -(((offset % iw) + iw) % iw);
+  for (; x < W; x += iw) ctx.drawImage(img, Math.round(x), y);
+}
+
+function drawBackground() {
+  ctx.fillStyle = COLORS.skyTop;
+  ctx.fillRect(0, 0, W, HORIZON);
+  tileX(IMG.sky, state.skyOffset * 0.4, HORIZON - IMG.sky.height);
+  tileX(IMG.skyline, state.skyOffset, HORIZON - IMG.skyline.height + 2);
+  ctx.fillStyle = COLORS.grassA;
+  ctx.fillRect(0, HORIZON, W, H - HORIZON);
+}
+
+function drawRoad() {
+  frameId++;
+  const baseIdx = Math.floor(state.pos / CONFIG.SEG_LEN);
+  const basePct = (state.pos % CONFIG.SEG_LEN) / CONFIG.SEG_LEN;
+  const base = segments[baseIdx];
+  const camX = state.playerX * CONFIG.ROAD_W;
+  let x = 0;
+  let dx = -(base.curve * basePct);
+  let maxY = H;
+
+  for (let n = 0; n < CONFIG.DRAW_DIST; n++) {
+    const seg = segments[baseIdx + n];
+    if (!seg) break;
+    // 彎道：每往前一段，就把中心線往旁邊多推一點
+    project(seg.p1, camX - x, state.pos);
+    project(seg.p2, camX - x - dx, state.pos);
+    x += dx;
+    dx += seg.curve;
+
+    if (seg.p1.cz <= CAM_DEPTH || seg.p2.sy >= seg.p1.sy || seg.p2.sy >= maxY) continue;
+    drawSegment(seg);
+    seg.visible = true;
+    seg.frame = frameId;
+    maxY = seg.p2.sy;
+  }
+}
+
+/* ============================================================
+   第 7 章：角色繪製（跑者、陪跑角色、揚塵）
+   ============================================================ */
+const FRAME_W = 32, FRAME_H = 48;
+
+// 從 sprite sheet 取第 frame 格，腳底對齊 (x, footY)
+function drawFrame(img, frame, x, footY, h) {
+  const w = h * FRAME_W / FRAME_H;
+  ctx.drawImage(img, frame * FRAME_W, 0, FRAME_W, FRAME_H,
+                Math.round(x - w / 2), Math.round(footY - h), Math.round(w), Math.round(h));
+}
+
+// 找出跑道上某個位置在螢幕上的座標
+function screenAt(z, xNorm) {
+  const seg = segments[Math.floor(z / CONFIG.SEG_LEN)];
+  if (!seg || seg.frame !== frameId) return null;
+  const t = (z % CONFIG.SEG_LEN) / CONFIG.SEG_LEN;
+  const a = seg.p1, b = seg.p2;
+  const lerp = (u, v) => u + (v - u) * t;
+  const sw = lerp(a.sw, b.sw);
+  return { x: lerp(a.sx, b.sx) + xNorm * sw, y: lerp(a.sy, b.sy), scale: lerp(a.scale, b.scale) };
+}
+
+function drawPlayer() {
+  const c = state.char;
+  const footY = HORIZON + UY;
+  const moving = Math.abs(state.playerX - LANE_X[state.lane]) > 0.01;
+  if (moving && state.leanDir !== 0) {
+    const img = state.leanDir < 0 ? IMG[c + "_left"] : IMG[c + "_right"];
+    drawFrame(img, Math.floor(state.animT * 12) % 2, W / 2, footY, PLAYER_H);
+  } else {
+    drawFrame(IMG[c + "_run"], Math.floor(state.animT * 12) % 6, W / 2, footY, PLAYER_H);
+  }
+}
+
+function drawDust() {
+  const footY = HORIZON + UY;
+  const s = PLAYER_H / 48;
+  for (const d of state.dust) {
+    const f = Math.min(3, Math.floor(d.t * 15));
+    const size = 16 * s;
+    ctx.drawImage(IMG.dust, f * 16, 0, 16, 16,
+                  Math.round(W / 2 + d.side * 10 * s - size / 2), Math.round(footY - size + 2 * s),
+                  Math.round(size), Math.round(size));
+  }
+}
+
+// 所有角色依照遠近排序：遠的先畫，近的後畫
+function drawCharacters() {
+  const list = [];
+  for (const n of state.npcs) {
+    if (n.z <= state.pos + PLAYER_Z * 0.6) continue; // 太靠近鏡頭就不畫
+    const p = screenAt(n.z, n.x);
+    if (!p) continue;
+    list.push({ z: n.z, draw: () => {
+      const h = PLAYER_H * p.scale * CONFIG.CAM_H;
+      drawFrame(IMG[n.id], Math.floor(n.animT * 11) % 6, p.x, p.y, h);
+    }});
+  }
+  list.push({ z: state.pos + PLAYER_Z, draw: () => { drawDust(); drawPlayer(); } });
+  list.sort((a, b) => b.z - a.z);
+  list.forEach(item => item.draw());
+}
+
+/* ============================================================
+   第 8 章：陪跑角色邏輯
+   ============================================================ */
+function resetNpcs() {
+  state.npcs = NPC_DEFS.map((d, i) => {
+    const lane = [0, 2, 1, 2, 0][i];
+    return {
+      id: d.id,
+      lane, x: LANE_X[lane],
+      z: PLAYER_Z + d.start,
+      speed: SPEED * d.speed,
+      animT: i * 0.13,
+      laneTimer: 3 + Math.random() * 5,
+    };
+  });
+}
+
+function updateNpcs(dt, moving) {
+  const trackEnd = (segments.length - 2) * CONFIG.SEG_LEN;
+  for (const n of state.npcs) {
+    if (!moving) continue;
+    n.z = Math.min(trackEnd, n.z + n.speed * dt);
+    n.animT += dt * (n.speed / SPEED);
+
+    // 偶爾換一下跑道
+    n.laneTimer -= dt;
+    if (n.laneTimer <= 0) {
+      n.lane = Math.max(0, Math.min(2, n.lane + (Math.random() < 0.5 ? -1 : 1)));
+      n.laneTimer = 4 + Math.random() * 6;
+    }
+    const target = LANE_X[n.lane];
+    const step = (2 / 3) / 0.4 * dt;
+    n.x += Math.max(-step, Math.min(step, target - n.x));
+
+    // 被玩家超過、落到後面看不到時，換到前方遠處繼續陪跑
+    if (n.z < state.pos - CONFIG.SEG_LEN && state.mode === "running") {
+      n.z = state.pos + CONFIG.DRAW_DIST * CONFIG.SEG_LEN * (0.75 + Math.random() * 0.2);
+      n.lane = Math.floor(Math.random() * 3);
+      n.x = LANE_X[n.lane];
+    }
+  }
+}
+
+/* ============================================================
+   第 9 章：鍵盤輸入
+   ============================================================ */
+function changeLane(dir) {
+  if (state.mode !== "running") return;
+  const next = Math.max(0, Math.min(2, state.lane + dir));
+  if (next === state.lane) return;
+  state.lane = next;
+  state.leanDir = dir;
+  state.dust.push({ t: 0, side: -dir });
+}
+
+window.addEventListener("keydown", e => {
+  const k = e.key;
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(k)) e.preventDefault();
+  if (e.repeat) return;
+
+  if (state.mode === "menu") {
+    if (k === "ArrowLeft" || k === "a" || k === "A") selectChar("boy");
+    if (k === "ArrowRight" || k === "d" || k === "D") selectChar("girl");
+    if (k === "Enter" || k === " ") startGame();
+    return;
+  }
+  if (state.mode === "result") {
+    if (k === "Enter" || k === " ") startGame();
+    return;
+  }
+  if (k === "ArrowLeft" || k === "a" || k === "A") changeLane(-1);
+  if (k === "ArrowRight" || k === "d" || k === "D") changeLane(1);
+});
+
+/* ============================================================
+   第 10 章：手機搖桿
+   在螢幕左半邊按下就啟動，往左右推超過門檻換一條跑道
+   回到中間附近才能再換下一次（推住不放不會連續跳）
+   右半邊先保留給之後的攻擊按鈕
+   ============================================================ */
+const joy = { id: null, sx: 0, sy: 0, dx: 0, dy: 0, armed: true };
+
+canvas.addEventListener("pointerdown", e => {
+  if (joy.id !== null) return;
+  if (state.mode !== "running" && state.mode !== "countdown") return;
+  if (e.clientX > window.innerWidth * 0.6) return;
+  joy.id = e.pointerId;
+  joy.sx = e.clientX; joy.sy = e.clientY;
+  joy.dx = 0; joy.dy = 0; joy.armed = true;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 少數瀏覽器不支援時忽略 */ }
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (e.pointerId !== joy.id) return;
+  const R = CONFIG.JOY_RADIUS;
+  let dx = (e.clientX - joy.sx) / PIX, dy = (e.clientY - joy.sy) / PIX;
+  const len = Math.hypot(dx, dy);
+  if (len > R) { dx = dx / len * R; dy = dy / len * R; }
+  joy.dx = dx; joy.dy = dy;
+
+  const nx = dx / R;
+  if (joy.armed && nx > CONFIG.JOY_TRIGGER)  { changeLane(1);  joy.armed = false; }
+  if (joy.armed && nx < -CONFIG.JOY_TRIGGER) { changeLane(-1); joy.armed = false; }
+  if (Math.abs(nx) < CONFIG.JOY_RESET) joy.armed = true;
+});
+
+function releaseJoy(e) {
+  if (e.pointerId !== joy.id) return;
+  joy.id = null; joy.dx = 0; joy.dy = 0; joy.armed = true;
+}
+canvas.addEventListener("pointerup", releaseJoy);
+canvas.addEventListener("pointercancel", releaseJoy);
+
+function drawJoystick() {
+  if (!isTouch && joy.id === null) return;
+  if (state.mode !== "running" && state.mode !== "countdown") return;
+  const bx = 6, by = H - IMG.joyBase.height - 6;
+  ctx.globalAlpha = joy.id === null ? 0.6 : 1;
+  ctx.drawImage(IMG.joyBase, bx, by);
+  const cx = bx + IMG.joyBase.width / 2, cy = by + IMG.joyBase.height / 2;
+  ctx.drawImage(IMG.joyKnob, Math.round(cx + joy.dx - IMG.joyKnob.width / 2),
+                             Math.round(cy + joy.dy - IMG.joyKnob.height / 2));
+  ctx.globalAlpha = 1;
+}
+
+/* ============================================================
+   第 11 章：遊戲流程（選角色、倒數、跑步、終點）
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const bigText = $("bigText");
+const toastEl = $("toast");
+
+function show(id) { $(id).classList.remove("hidden"); }
+function hide(id) { $(id).classList.add("hidden"); }
+
+function toast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.remove("show");
+  void toastEl.offsetWidth;          // 重新觸發動畫
+  toastEl.classList.add("show");
+}
+
+function selectChar(c) {
+  state.char = c;
+  document.querySelectorAll(".card").forEach(el => el.classList.toggle("sel", el.dataset.char === c));
+}
+
+function resetRun() {
+  state.pos = 0; state.speed = 0;
+  state.lane = 1; state.playerX = LANE_X[1]; state.leanDir = 0;
+  state.lap = 1; state.elapsed = 0; state.finishT = 0;
+  state.animT = 0; state.skyOffset = 0; state.dust = [];
+  resetNpcs();
+}
+
+function showMenu() {
+  state.mode = "menu";
+  resetRun();
+  hide("result"); show("menu");
+}
+
+function startGame() {
+  hide("menu"); hide("result");
+  resetRun();
+  state.mode = "countdown";
+  state.countdown = 3;
+  bigText.classList.remove("hidden");
+}
+
+function finishRace() {
+  state.mode = "finishing";
+  state.finishTime = state.elapsed;
+  state.finishT = 0;
+  toast("衝線！");
+}
+
+function showResult() {
+  state.mode = "result";
+  const t = state.finishTime;
+  const m = Math.floor(t / 60), s = t - m * 60;
+  $("resultTime").textContent = `${m}:${s.toFixed(1).padStart(4, "0")}`;
+  $("resultImg").src = ASSET_PATHS[state.char + "_face"];
+  show("result");
+}
+
+document.querySelectorAll(".card").forEach(el => {
+  el.addEventListener("click", () => selectChar(el.dataset.char));
+  el.addEventListener("dblclick", startGame);
+});
+$("startBtn").addEventListener("click", startGame);
+$("retryBtn").addEventListener("click", startGame);
+$("menuBtn").addEventListener("click", showMenu);
+
+/* ============================================================
+   第 12 章：HUD 介面（圈數、進度條、計時）
+   使用像素數字字型 digits.png：0~9、「:」、「/」
+   ============================================================ */
+const DIGIT_CHARS = "0123456789:/";
+
+function drawDigits(str, x, y) {
+  for (let i = 0; i < str.length; i++) {
+    const idx = DIGIT_CHARS.indexOf(str[i]);
+    if (idx < 0) continue;
+    ctx.drawImage(IMG.digits, idx * 8, 0, 8, 12, x + i * 8, y, 8, 12);
+  }
+}
+
+function drawHUD() {
+  if (state.mode === "menu" || state.mode === "loading") return;
+
+  // 左上：圈數
+  ctx.drawImage(IMG.lapBadge, 4, 4);
+  const lapStr = `${state.lap}/${CONFIG.LAPS}`;
+  drawDigits(lapStr, 4 + (IMG.lapBadge.width - lapStr.length * 8) / 2, 10);
+
+  // 右上：計時
+  const t = state.mode === "running" || state.mode === "countdown" ? state.elapsed : state.finishTime;
+  const m = Math.floor(t / 60), s = Math.floor(t % 60);
+  const timeStr = `${m}:${String(s).padStart(2, "0")}`;
+  ctx.fillStyle = "rgba(25,34,49,0.55)";
+  ctx.fillRect(W - 8 - timeStr.length * 8, 6, timeStr.length * 8 + 4, 18);
+  drawDigits(timeStr, W - 6 - timeStr.length * 8, 9);
+
+  // 上方中間：這一圈的進度條
+  const pw = Math.min(IMG.progFrame.width, W - 8);
+  const px = Math.round((W - pw) / 2), py = 34;
+  const progress = state.mode === "running" || state.mode === "countdown"
+    ? (state.pos % LAP_LEN) / LAP_LEN : 1;
+  ctx.drawImage(IMG.progFrame, px, py, pw, IMG.progFrame.height);
+  const fillW = Math.round((pw - 4) * progress);
+  if (fillW > 0) ctx.drawImage(IMG.progFill, px + 2, py + 2, fillW, IMG.progFrame.height - 4);
+}
+
+/* ============================================================
+   第 13 章：預留擴充區（下一階段：怪物與攻擊）
+   ============================================================ */
+const monsters = [];               // 之後放怪物資料：{ z, x, type, hp, flying... }
+function updateMonsters(dt) { /* 下一階段：怪物移動、被打飛 */ }
+function drawMonsters() { /* 下一階段：畫怪物，可以併入 drawCharacters 一起排序遠近 */ }
+
+/* ============================================================
+   第 14 章：主迴圈（每一格畫面：更新 → 繪製）
+   ============================================================ */
+function update(dt) {
+  switch (state.mode) {
+    case "countdown": {
+      state.countdown -= dt;
+      const n = Math.ceil(state.countdown);
+      bigText.textContent = n > 0 ? String(n) : "";
+      if (state.countdown <= 0) {
+        bigText.classList.add("hidden");
+        state.mode = "running";
+        toast("開跑！");
+      }
+      state.speed = 0;
+      break;
+    }
+    case "running":
+      state.elapsed += dt;
+      state.speed = SPEED;
+      break;
+    case "finishing":
+      state.finishT += dt;
+      state.speed = SPEED * Math.max(0, 1 - state.finishT / 1.6);
+      if (state.finishT > 2.2) showResult();
+      break;
+    default:
+      state.speed = 0;
+  }
+
+  // 往前跑
+  const maxPos = (segments.length - CONFIG.DRAW_DIST - 2) * CONFIG.SEG_LEN;
+  state.pos = Math.min(maxPos, state.pos + state.speed * dt);
+  state.animT += dt * (state.speed / SPEED);
+
+  // 圈數與終點判斷
+  if (state.mode === "running") {
+    const lap = Math.min(CONFIG.LAPS, Math.floor(state.pos / LAP_LEN) + 1);
+    if (lap !== state.lap) {
+      state.lap = lap;
+      toast(lap === CONFIG.LAPS ? "最後一圈！" : `第 ${lap} 圈！`);
+    }
+    if (state.pos >= CONFIG.LAPS * LAP_LEN) finishRace();
+  }
+
+  // 換道：平順滑到目標跑道
+  const target = LANE_X[state.lane];
+  const step = (2 / 3) / CONFIG.LANE_SWITCH_TIME * dt;
+  state.playerX += Math.max(-step, Math.min(step, target - state.playerX));
+  if (Math.abs(target - state.playerX) < 0.001) { state.playerX = target; state.leanDir = 0; }
+
+  // 揚塵特效
+  state.dust.forEach(d => d.t += dt);
+  state.dust = state.dust.filter(d => d.t < 0.27);
+
+  // 轉彎時背景往反方向捲動
+  const playerSeg = segments[Math.floor((state.pos + PLAYER_Z) / CONFIG.SEG_LEN)];
+  state.skyOffset += playerSeg.curve * (state.speed / SPEED) * dt * 40;
+
+  updateNpcs(dt, state.mode === "running" || state.mode === "finishing");
+  updateMonsters(dt);
+}
+
+function render() {
+  ctx.imageSmoothingEnabled = false;
+  drawBackground();
+  drawRoad();
+  drawCharacters();
+  drawMonsters();
+  drawHUD();
+  drawJoystick();
+}
+
+let lastTime = 0;
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0);
+  lastTime = ts;
+  if (state.mode !== "loading") {
+    update(dt);
+    render();
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ============================================================
+   第 15 章：啟動
+   ============================================================ */
+resize();
+buildTrack();
+loadImages()
+  .then(() => {
+    hide("loading");
+    showMenu();
+  })
+  .catch(src => {
+    $("loading").innerHTML =
+      `<div class="sub">素材載入失敗：${src}<br>請確認 index.html 和 assets 資料夾放在一起</div>`;
+  });
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

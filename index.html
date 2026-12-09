@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1030">
+<meta name="apple-mobile-web-app-title" content="竹仁跑跑">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="運動會大亂鬥！繞操場跑三圈，把考卷小怪、怪人、段考大魔王全部打飛！免費玩、免下載！">
+<!-- 分享預覽：網址指向 GitHub Pages 上的這個遊戲（見 docs/DEPLOY.md） -->
+<meta property="og:title" content="竹仁跑跑">
+<meta property="og:description" content="運動會大亂鬥！繞操場跑三圈，把怪物全部打飛！手機電腦免下載馬上玩！">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yunjundai.github.io/zhuren-run/">
+<meta property="og:image" content="https://yunjundai.github.io/zhuren-run/img/og_preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="img/icon-180.png">
+<title>竹仁跑跑</title>
+<style>
+/* ============================================================
+   樣式：直式 540x960 畫面等比縮放置中
+   主題：「竹仁國小運動會」——紅布條、黑板、學生證、成績單、竹子綠
+   ============================================================ */
+:root{--ink:#2b2118;--paper:#fdf6e3;--red:#c62828;--bamboo:#4f9a2c;--bamboo-d:#2e6417;--board:#2f5a3c;--wood:#8a5a2e;--gold:#f2b705}
+html,body{margin:0;height:100%;background:#1c2a1f;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  font-family:"jf-openhuninn-2.0","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+#wrap{position:absolute;left:50%;top:50%;width:540px;height:960px;transform-origin:50% 50%;overflow:hidden}
+#cv{position:absolute;left:0;top:0;width:540px;height:960px;background:#1c2a1f}
+#wrap *{touch-action:none}
+#resBody,#resBody *{touch-action:pan-y}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);text-align:center;z-index:5}
+.scr.on{display:flex}
+/* 大字：奶油色、竹綠粗邊、紅色落地影 */
+.pop{font-weight:900;color:#fff8e1;
+  text-shadow:-3px -3px 0 #1f4d2b,3px -3px 0 #1f4d2b,-3px 3px 0 #1f4d2b,3px 3px 0 #1f4d2b,0 -4px 0 #1f4d2b,0 4px 0 #1f4d2b,-4px 0 0 #1f4d2b,4px 0 0 #1f4d2b,5px 8px 0 #8e1b1b}
+/* 三角彩旗串 */
+.flags{position:absolute;left:-10px;right:-10px;height:46px;background:
+  conic-gradient(from 150deg at 50% 0,#e53935 0 60deg,transparent 0) 0 0/60px 40px repeat-x}
+.flags::after{content:"";position:absolute;inset:0;background:conic-gradient(from 150deg at 50% 0,#fdd835 0 60deg,transparent 0) 30px 0/60px 40px repeat-x;opacity:.95}
+.flags::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#5b3716}
+/* 木牌按鈕 */
+.btn{font:inherit;font-size:28px;font-weight:900;padding:10px 40px;border:4px solid var(--ink);border-radius:12px;cursor:pointer;margin:8px;color:#fff;
+  background:linear-gradient(#e0473f,#b71c1c);box-shadow:inset 0 -6px 0 #7f1010,0 6px 0 var(--ink);letter-spacing:.1em;text-shadow:0 2px 0 #7f1010}
+.btn:active{transform:translateY(4px);box-shadow:inset 0 -3px 0 #7f1010,0 2px 0 var(--ink)}
+.btn.g{background:linear-gradient(#66b93a,var(--bamboo-d));box-shadow:inset 0 -6px 0 #1d420e,0 6px 0 var(--ink);text-shadow:0 2px 0 #1d420e}
+.btn.b{background:linear-gradient(#c08a52,var(--wood));box-shadow:inset 0 -6px 0 #5b3716,0 6px 0 var(--ink);text-shadow:0 2px 0 #5b3716}
+/* 標題：操場草地＋紅布條 */
+#title{background:linear-gradient(#7cc4f2 0%,#bfe6ff 36%,#5aa845 36.2%,#3f8f3a 100%)}
+#title .flags{top:40px}
+#title .track{position:absolute;left:-40px;right:-40px;bottom:-60px;height:300px;border-radius:50% 50% 0 0/40% 40% 0 0;background:repeating-linear-gradient(90deg,#c9564a 0 58px,#fdfaf2 58px 61px);border-top:10px solid #e8e4da}
+.cloth{position:relative;background:var(--red);color:#fff;font-weight:900;padding:16px 34px 18px;border:3px solid #7f1010;box-shadow:6px 8px 0 #0004;
+  background-image:repeating-linear-gradient(90deg,#fff1 0 2px,transparent 2px 22px)}
+.cloth::before,.cloth::after{content:"";position:absolute;top:-120px;width:3px;height:120px;background:#6d4c2f}
+.cloth::before{left:24px}.cloth::after{right:24px}
+#title .cloth{font-size:84px;letter-spacing:.12em;transform:rotate(-2deg);animation:swing 3s ease-in-out infinite}
+@keyframes swing{50%{transform:rotate(2deg)}}
+#title .edition{font-size:22px;margin-bottom:24px;color:#fff;text-shadow:0 2px 0 #1f4d2b,2px 0 0 #1f4d2b,-2px 0 0 #1f4d2b,0 -2px 0 #1f4d2b}
+#title .sub{font-size:20px;margin:26px 26px 22px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:10px 16px;line-height:1.6;box-shadow:4px 5px 0 #0003;transform:rotate(1deg)}
+.keys{margin:18px 20px 0;font-size:15px;line-height:1.7;color:#f4f1e6;background:var(--board);padding:10px 18px;border-radius:8px;border:6px solid var(--wood);box-shadow:0 4px 0 #5b3716}
+/* 選角：學生證 */
+#select{background:linear-gradient(var(--board),#22402b);justify-content:flex-start;padding-top:62px}
+#select .flags{top:0}
+#select h2{font-size:42px;margin:0 0 14px}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:0 12px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:0 0 4px;cursor:pointer;transition:transform .12s;overflow:hidden;box-shadow:3px 4px 0 #0005}
+.card::before{content:"竹仁國小 學生證";display:block;background:var(--bamboo);color:#fff;font-size:11px;letter-spacing:.05em;padding:3px 0;border-bottom:2px solid var(--ink)}
+.card .pic{width:96px;height:96px;margin:5px auto 0;display:block;object-fit:contain;background:#d7ecd0;border:2px solid var(--ink);border-radius:6px}
+.card .nm{font-size:19px;margin:2px 0 0;color:var(--ink);text-shadow:none;display:block}
+.card.sel{transform:translateY(-4px) rotate(-2deg);border-color:var(--red);box-shadow:0 0 0 4px var(--gold),3px 6px 0 #0006}
+.card.sel::before{background:var(--red)}
+#detail{margin:14px 14px 0;background:var(--paper) repeating-linear-gradient(transparent 0 25px,#c7d7e8 25px 26px);border:3px solid var(--ink);border-radius:8px;padding:8px 16px 10px 40px;min-height:112px;text-align:left;position:relative;box-shadow:4px 5px 0 #0005}
+#detail::before{content:"";position:absolute;left:24px;top:0;bottom:0;width:2px;background:#e57373}
+#detail .dn{font-size:28px;color:var(--ink);text-shadow:none}
+#detail .dn span{color:var(--red)}
+#detail .mv{font-size:17px;line-height:1.55;color:var(--ink)}
+#detail .mv b{color:var(--bamboo-d)}#detail .mv i{font-style:normal;color:#c2185b;font-weight:900}
+#rivals{margin:14px 14px 0;font-size:15px;color:#f4f1e6;line-height:1.6}
+/* 暫停：黑板 */
+#pause{background:#000a;z-index:6}
+#pause .boardbox{background:var(--board);border:12px solid var(--wood);border-radius:10px;padding:26px 30px;box-shadow:0 8px 0 #5b3716}
+/* 結算：成績單＋獎狀 */
+#result{background:#000b}
+.sheet{width:470px;background:var(--paper);border:3px solid var(--ink);border-radius:6px;box-shadow:6px 8px 0 #0006;padding:14px 18px 10px;position:relative}
+.sheet h2{margin:0;font-size:34px;color:var(--red);letter-spacing:.3em}
+.sheet .stampR{position:absolute;right:18px;top:12px;width:78px;height:78px;border:4px solid var(--red);border-radius:50%;color:var(--red);font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;transform:rotate(-16deg);opacity:.85;line-height:1.1}
+#resT{font-size:24px;margin:8px 0 2px;color:var(--ink)}
+#resBody{font-size:17px;line-height:1.45;margin:8px 0 6px;max-height:470px;overflow:auto;color:var(--ink)}
+#resBody table{border-collapse:collapse;margin:0 auto;width:100%}
+#resBody td{padding:2px 6px;border-bottom:1px dashed #c9b99a}
+#resBody tr.me td{background:#fff3b0;font-weight:900}
+.cert{border:6px double #b8860b;background:#fffdf3;padding:8px 10px;margin-bottom:8px}
+.cert b{font-size:30px;color:#b8860b;letter-spacing:.4em}
+/* 操作：左下搖桿、右下方形按鈕 */
+#ctl{position:absolute;inset:0;pointer-events:none;display:none;z-index:3}
+#ctl.on{display:block}
+#joy{position:absolute;left:24px;bottom:32px;width:166px;height:166px;border-radius:50%;background:radial-gradient(#fdf6e3cc 0 58%,#fdf6e399 59%);border:5px solid var(--ink);box-shadow:inset 0 0 0 6px #4f9a2c88;pointer-events:auto}
+#joy::before{content:"";position:absolute;inset:16px;border-radius:50%;border:3px dashed #2e641766}
+#knob{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#b6f07c,var(--bamboo) 55%,var(--bamboo-d));border:4px solid var(--ink);box-shadow:inset 0 -5px 0 #1d420e}
+#joy .ar{position:absolute;left:50%;transform:translateX(-50%);color:var(--ink);font-size:16px;font-weight:900}
+.rb{position:absolute;border:4px solid var(--ink);color:var(--ink);font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;font-size:18px;line-height:1.15;border-radius:22px}
+.rb small{font-size:12px}
+.rb.on{transform:translateY(4px)}
+#bAtkL,#bAtkR{bottom:32px;width:100px;height:96px;background:linear-gradient(var(--paper),#e9dcc0);box-shadow:inset 0 -6px 0 #c9b99a,0 6px 0 var(--ink);font-size:22px}
+#bAtkL{right:132px}#bAtkR{right:20px}
+#bAtkL b,#bAtkR b{font-size:30px;color:var(--red);line-height:1}
+#bSp{right:20px;bottom:150px;width:100px;height:86px;border-radius:50% 50% 22px 22px;background:linear-gradient(#ffe48a,var(--gold));box-shadow:inset 0 -6px 0 #b8860b,0 6px 0 var(--ink)}
+#bSp.full{animation:pul .45s infinite alternate}
+@keyframes pul{to{box-shadow:inset 0 -6px 0 #b8860b,0 6px 0 var(--ink),0 0 22px 10px #ffd54f}}
+#bDash{right:132px;bottom:150px;width:100px;height:70px;background:linear-gradient(#8fd0f7,#3f97d4);box-shadow:inset 0 -6px 0 #23638f,0 6px 0 var(--ink);color:#fff;text-shadow:0 2px 0 #23638f}
+#tops{position:absolute;right:12px;top:128px;display:flex;gap:6px;pointer-events:auto;z-index:4}
+#tops div{width:40px;height:36px;border-radius:8px;background:var(--paper);border:3px solid var(--ink);color:var(--ink);font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+/* 載入：竹子長高 */
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#f4f1e6;font-size:30px;background:var(--board);z-index:9}
+#ldBar{width:400px;height:34px;box-sizing:border-box;border:4px solid var(--ink);border-radius:17px;background:#1d3a26;overflow:hidden}
+#ldFill{display:block;width:0;height:100%;background:repeating-linear-gradient(90deg,#8ed55a 0 46px,#2e6417 46px 50px);transition:width .25s}
+#ldTip{font-size:18px;color:#c9d8c4}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv" width="540" height="960"></canvas>
+
+  <div id="ctl">
+    <div id="joy"><div class="ar" style="top:6px">衝刺</div><div class="ar" style="bottom:6px">放慢</div><div id="knob"></div></div>
+    <div class="rb" id="bAtkL" data-k="atkl"><b>◀</b>左打</div>
+    <div class="rb" id="bAtkR" data-k="atkr"><b>▶</b>右打</div>
+    <div class="rb" id="bSp" data-k="sp">絕招<small id="spPct">0%</small></div>
+    <div class="rb" id="bDash" data-k="up">衝刺</div>
+  </div>
+  <div id="tops"><div id="bMute">🔊</div><div id="bPause">❚❚</div></div>
+
+  <div id="title" class="scr on">
+    <div class="flags"></div>
+    <div class="track"></div>
+    <div class="edition">竹仁國小 年度運動會</div>
+    <div class="cloth">竹仁跑跑</div>
+    <div class="sub">運動會大亂鬥！繞操場跑三圈<br>把考卷小怪、怪人、段考大魔王全部打飛！</div>
+    <button class="btn" id="bStart">報名參賽</button>
+    <div class="keys">手機：左邊搖桿移動（往上推衝刺）・右邊按鈕出招<br>電腦：方向鍵／WASD、Z 左打、C 右打、X 絕招、M 靜音</div>
+  </div>
+
+  <div id="select" class="scr">
+    <div class="flags"></div>
+    <h2 class="pop">選擇你的選手</h2>
+    <div id="cards"></div>
+    <div id="detail"></div>
+    <div id="rivals">沒選到的同學都會變成對手！<br>怪物：考卷小怪・午睡枕頭怪・竹林蚊子怪・營養午餐怪・段考大魔王</div>
+    <div style="margin-top:12px"><button class="btn" id="bGo">上場比賽！</button></div>
+  </div>
+
+  <div id="pause" class="scr">
+    <div class="boardbox">
+      <h2 class="pop" style="font-size:52px;margin:0 0 18px">暫停中</h2>
+      <button class="btn g" id="bResume">繼續比賽</button>
+      <button class="btn b" id="bQuit">回選手區</button>
+    </div>
+  </div>
+
+  <div id="result" class="scr">
+    <div class="sheet">
+      <div class="stampR" id="resStamp">完賽</div>
+      <h2>成績單</h2>
+      <div id="resT">終點！</div>
+      <div id="resBody"></div>
+    </div>
+    <div style="margin-top:10px"><button class="btn g" id="bAgain">再跑一次</button><button class="btn b" id="bSel">換選手</button></div>
+  </div>
+
+  <div id="load"><div>操場整理中… <span id="ldPct">0%</span></div><div id="ldBar"><i id="ldFill"></i></div><div id="ldTip">點一下畫面可以開啟音效</div></div>
+</div>
+
+<!-- 美術圖集（由 tools/cartoon/ 的程式產生）。檔案不存在時，遊戲會用色塊代替 -->
+<script src="assets/cartoon/atlas_chars.js"></script>
+<script src="assets/cartoon/atlas_world.js"></script>
+
+<script>
+'use strict';
+/* ============================================================
+   第 1 章：基本設定與小工具
+   ============================================================ */
+const W = 540, H = 960, K = W / 2;
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const FONT = '"GenYoGothic TW TTF Heavy","jf-openhuninn-2.0","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
+const OUT = '#2a0a06';                       // 卡通外框色
+
+// 世界參數（假 3D 投影）
+const SEG = 200;            // 每段跑道長度
+const DD = 200;             // 往前畫幾段
+const CAMD = 0.84;          // 鏡頭投影深度
+const Y0 = 330;             // 地平線高度
+const CAMH = 1180;          // 鏡頭高度
+const PZ = 660;             // 主角在鏡頭前方多遠
+const ROADW = 1000;         // 跑道半寬
+const UNIT = 2.6;           // 圖片 1 像素 = 多少世界單位
+const LAPS = 3;             // 圈數
+const LANES = 6;            // 彩虹跑道數
+const LANE_COL  = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa'];
+const LANE_COL2 = ['#cf3330', '#ee8100', '#f2c62f', '#3c963f', '#1b7bd0', '#7f20a0'];
+const laneX = i => -1 + (2 * i + 1) / LANES;
+let camD = CAMD;
+
+/* ============================================================
+   第 2 章：音效引擎（WebAudio 即時合成，不需要音檔）
+   若在 AUDIO_FILES 列出名字並放入 assets/audio/<名字>.mp3，會改播 mp3
+   ============================================================ */
+const AUDIO_FILES = [];     // 例如 ['hit', 'ko', 'm_race']，放了真的錄音再加進來
+
+const SND = (() => {
+  let ac = null, master, sfxBus, musBus, noiseBuf, muted = false, live = 0;
+  let curOut = null;          // 目前這個音效專用的音量節點（每個聲音各自一個，不會互相影響）
+  const recent = {}, files = {};
+
+  function init() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!ac) {
+      ac = new AC();
+      master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+      sfxBus = ac.createGain(); sfxBus.gain.value = 0.75; sfxBus.connect(master);
+      musBus = ac.createGain(); musBus.gain.value = 0.28; musBus.connect(master);
+      // 白噪音素材（打擊、揚塵、風聲用）
+      noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      AUDIO_FILES.forEach(n => { const a = new Audio('assets/audio/' + n + '.mp3'); a.preload = 'auto'; a.oncanplaythrough = () => files[n] = a; });
+    }
+    if (ac.state === 'suspended') ac.resume();
+  }
+  const ok = () => ac && ac.state === 'running' && !muted;
+
+  // 音量包絡：快速起音、指數衰減
+  function env(gn, t, a, peak, d) {
+    gn.gain.setValueAtTime(0.0001, t);
+    gn.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  }
+  // 單一音：f 起始頻率，f2 滑音到的頻率
+  function tone(o) {
+    const t = ac.currentTime + (o.at || 0), osc = ac.createOscillator(), gn = ac.createGain();
+    osc.type = o.type || 'square';
+    osc.frequency.setValueAtTime(o.f, t);
+    if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + (o.slide || o.dur));
+    if (o.vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = o.vib; lg.gain.value = o.f * 0.03; l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + o.dur + 0.1); }
+    env(gn, t, o.a || 0.005, o.vol || 0.3, o.dur);
+    osc.connect(gn); gn.connect(o.out || curOut || sfxBus);
+    osc.start(t); osc.stop(t + (o.a || 0.005) + o.dur + 0.05);
+  }
+  // 濾波噪音：f 濾波中心頻率，f2 掃到的頻率
+  function noise(o) {
+    const t = ac.currentTime + (o.at || 0), src = ac.createBufferSource(), fl = ac.createBiquadFilter(), gn = ac.createGain();
+    src.buffer = noiseBuf; src.loop = true;
+    fl.type = o.type || 'bandpass'; fl.Q.value = o.q || 1;
+    fl.frequency.setValueAtTime(o.f || 1000, t);
+    if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + o.dur);
+    env(gn, t, o.a || 0.003, o.vol || 0.3, o.dur);
+    src.connect(fl); fl.connect(gn); gn.connect(o.out || curOut || sfxBus);
+    src.start(t, Math.random()); src.stop(t + (o.a || 0.003) + o.dur + 0.05);
+  }
+
+  // 各種音效的合成配方（r：音高倍率）
+  const LIB = {
+    click:   r => tone({ f: 880 * r, f2: 1320 * r, dur: 0.06, vol: 0.18, type: 'square' }),
+    beep:    r => tone({ f: 440 * r, dur: 0.28, vol: 0.22, type: 'square' }),
+    go:      r => { tone({ f: 880 * r, dur: 0.8, vol: 0.22, type: 'square' }); tone({ f: 1760 * r, dur: 0.8, vol: 0.08, type: 'triangle' }); },
+    gun:     r => { noise({ f: 1800, f2: 200, dur: 0.35, vol: 0.5, type: 'lowpass' }); tone({ f: 120, f2: 40, dur: 0.25, vol: 0.4, type: 'sine' }); },
+    step:    r => noise({ f: 300 * r, dur: 0.04, vol: 0.06, type: 'lowpass' }),
+    swing:   r => noise({ f: 600 * r, f2: 3500 * r, dur: 0.16, vol: 0.25, q: 2 }),
+    whip:    r => { noise({ f: 2500 * r, f2: 6000 * r, dur: 0.1, vol: 0.25, q: 3 }); tone({ f: 1600 * r, f2: 3000 * r, dur: 0.05, vol: 0.08, type: 'sawtooth', at: 0.08 }); },
+    smash:   r => { noise({ f: 3000 * r, f2: 800, dur: 0.12, vol: 0.2, q: 2 }); tone({ f: 900 * r, f2: 300 * r, dur: 0.12, vol: 0.15, type: 'triangle' }); },
+    bump:    r => tone({ f: 160 * r, f2: 60, dur: 0.22, vol: 0.45, type: 'sine' }),
+    throw:   r => noise({ f: 900 * r, f2: 2400 * r, dur: 0.14, vol: 0.18, q: 1.5 }),
+    whistle: r => tone({ f: 2900 * r, dur: 0.35, vol: 0.12, type: 'sine', vib: 28 }),
+    slap:    r => noise({ f: 2200 * r, dur: 0.06, vol: 0.2, q: 0.8 }),
+    zzz:     r => tone({ f: 330 * r, f2: 220 * r, dur: 0.5, vol: 0.12, type: 'triangle', vib: 6 }),
+    buzz:    r => tone({ f: 220 * r, f2: 440 * r, dur: 0.3, vol: 0.12, type: 'sawtooth', vib: 40 }),
+    splash:  r => { noise({ f: 1400 * r, f2: 400, dur: 0.3, vol: 0.28, q: 0.7 }); noise({ f: 5000, dur: 0.15, vol: 0.08, type: 'highpass' }); },
+    pew:     r => tone({ f: 1400 * r, f2: 300 * r, dur: 0.14, vol: 0.12, type: 'square' }),
+    hit:     r => { noise({ f: 1500 * r, f2: 500, dur: 0.09, vol: 0.4, q: 0.8 }); tone({ f: 180 * r, f2: 80, dur: 0.1, vol: 0.35, type: 'sine' }); },
+    heavy:   r => { noise({ f: 900 * r, f2: 200, dur: 0.18, vol: 0.5, q: 0.7 }); tone({ f: 120 * r, f2: 45, dur: 0.22, vol: 0.55, type: 'sine' }); },
+    ko:      r => { noise({ f: 1200 * r, f2: 200, dur: 0.2, vol: 0.5, q: 0.6 }); tone({ f: 110, f2: 40, dur: 0.3, vol: 0.55, type: 'sine' }); tone({ f: 500 * r, f2: 1800 * r, dur: 0.35, vol: 0.12, type: 'triangle', at: 0.05 }); },
+    bowl:    r => { tone({ f: 150 * r, f2: 70, dur: 0.12, vol: 0.4, type: 'sine' }); tone({ f: 140 * r, f2: 60, dur: 0.12, vol: 0.35, type: 'sine', at: 0.09 }); },
+    trip:    r => { tone({ f: 600 * r, f2: 200 * r, dur: 0.25, vol: 0.15, type: 'triangle' }); noise({ f: 400, dur: 0.15, vol: 0.25, type: 'lowpass', at: 0.12 }); },
+    wind:    r => noise({ f: 400 * r, f2: 1800 * r, dur: 0.45, vol: 0.16, q: 0.8, a: 0.08 }),
+    ready:   r => [523, 659, 784, 1046].forEach((f, i) => tone({ f: f * r, dur: 0.12, vol: 0.14, type: 'square', at: i * 0.06 })),
+    special: r => { tone({ f: 220 * r, f2: 880 * r, dur: 0.6, vol: 0.2, type: 'sawtooth' }); tone({ f: 330 * r, f2: 1320 * r, dur: 0.6, vol: 0.12, type: 'square' }); noise({ f: 500, f2: 4000, dur: 0.6, vol: 0.15 }); },
+    shoot:   r => { noise({ f: 300 * r, f2: 1200 * r, dur: 0.15, vol: 0.3, type: 'lowpass' }); tone({ f: 200 * r, f2: 600 * r, dur: 0.12, vol: 0.18, type: 'triangle' }); },
+    bolt:    r => { noise({ f: 4000 * r, dur: 0.12, vol: 0.2, type: 'highpass' }); tone({ f: 1200 * r, f2: 200 * r, dur: 0.15, vol: 0.12, type: 'sawtooth' }); },
+    quake:   r => { tone({ f: 70 * r, f2: 30, dur: 0.8, vol: 0.6, type: 'sine' }); noise({ f: 300, f2: 80, dur: 0.8, vol: 0.45, type: 'lowpass' }); },
+    bell:    r => [1, 2.76, 5.4].forEach((m, i) => tone({ f: 880 * m * r, dur: 0.9 - i * 0.2, vol: 0.18 / (i + 1), type: 'sine' })),
+    siren:   r => { for (let i = 0; i < 4; i++) tone({ f: i % 2 ? 660 : 880, dur: 0.16, vol: 0.12, type: 'square', at: i * 0.18 }); },
+    finish:  r => [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone({ f, dur: i === 5 ? 0.6 : 0.12, vol: 0.18, type: 'square', at: i * 0.11 })),
+    hurt:    r => tone({ f: 500 * r, f2: 250 * r, dur: 0.18, vol: 0.18, type: 'square' }),
+  };
+
+  // 播放音效：同一個聲音太密集時降低音量、隨機改變音高，同時最多 10 個
+  function play(name, vol = 1, rate = 1) {
+    if (!ok()) return;
+    if (files[name]) { try { const a = files[name].cloneNode(); a.volume = clamp(vol, 0, 1); a.play().catch(() => {}); } catch (_) {} return; }
+    const fn = LIB[name]; if (!fn || live > 10) return;
+    const now = ac.currentTime;
+    if (recent[name] && now - recent[name] < 0.04) return;
+    recent[name] = now;
+    live++; setTimeout(() => live--, 250);
+    // 每個音效接一個自己的音量節點，再接到總音效線，調整音量不會影響正在播放的其他聲音
+    const gn = ac.createGain();
+    gn.gain.value = clamp(vol, 0.05, 1.5);
+    gn.connect(sfxBus);
+    curOut = gn;
+    try { fn(rate * rnd(0.94, 1.06)); } catch (_) {}
+    curOut = null;
+    setTimeout(() => { try { gn.disconnect(); } catch (_) {} }, 3000);
+  }
+  // 暫停時讓所有聲音（含音樂）一起停住，繼續時接著播
+  function pauseAll(p) { if (!ac) return; if (p) ac.suspend(); else ac.resume(); }
+
+  /* ---- 背景音樂：簡單的晶片音樂編曲器 ---- */
+  const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+  const mf = name => { const m = name.match(/^([A-G]#?)(\d)$/); return 440 * Math.pow(2, (NOTE[m[1]] + (+m[2] + 1) * 12 - 69) / 12); };
+  const parse = s => s.trim().split(/\s+/).map(t => t === '.' ? null : mf(t));
+  const PROG = ['C3', 'A2', 'F2', 'G2'];    // 和弦進行：C - Am - F - G
+  const SONGS = {
+    title: { bpm: 112, drums: 'soft', loop: true, lead: parse(`
+      G4 . . . C5 . . . E5 . . . D5 . C5 .   A4 . . . C5 . . . E5 . . . D5 . . .
+      F4 . . . A4 . . . C5 . . . A4 . G4 .   G4 . . . B4 . . . D5 . . . . . . .`) },
+    race: { bpm: 148, drums: 'full', loop: true, lead: parse(`
+      E5 . G5 . C6 . G5 E5 D5 . E5 . G5 . . .   C5 . E5 . A5 . E5 C5 B4 . C5 . E5 . . .
+      A4 . C5 . F5 . A5 . G5 . F5 . E5 . D5 .   D5 . G5 . B5 . D6 . B5 . G5 . A5 . B5 .`) },
+    win:  { bpm: 150, drums: 'none', loop: false, lead: parse('C5 E5 G5 C6 . G5 C6 . . . E6 . . . . .') },
+    lose: { bpm: 100, drums: 'none', loop: false, lead: parse('G4 . F#4 . F4 . E4 . . . . . . . . .') },
+  };
+  let song = null, step = 0, nextT = 0, timer = null, tempo = 1;
+
+  function schedule() {
+    if (!ac || !song) return;
+    const spb = 60 / (song.bpm * tempo) / 4;       // 每個 16 分音符的秒數
+    while (nextT < ac.currentTime + 0.12) {
+      const at = nextT - ac.currentTime, i = step % song.lead.length, bar = Math.floor(i / 16) % 4, s16 = i % 16;
+      const n = song.lead[i];
+      if (n) tone({ f: n, dur: spb * 1.6, vol: 0.22, type: 'square', at, out: musBus });
+      if (song.drums !== 'none') {
+        const root = mf(PROG[bar]);
+        if (s16 % 2 === 0) tone({ f: s16 % 4 === 0 ? root : root * 2, dur: spb * 1.4, vol: 0.32, type: 'triangle', at, out: musBus });
+        if (s16 % 8 === 0) tone({ f: 140, f2: 45, dur: 0.12, vol: 0.5, type: 'sine', at, out: musBus });
+        if (song.drums === 'full' && s16 % 8 === 4) noise({ f: 1800, dur: 0.1, vol: 0.28, q: 0.7, at, out: musBus });
+        if (s16 % 2 === 1) noise({ f: 8000, dur: 0.03, vol: song.drums === 'full' ? 0.1 : 0.05, type: 'highpass', at, out: musBus });
+      }
+      nextT += spb; step++;
+      if (!song.loop && step >= song.lead.length) { song = null; break; }
+    }
+  }
+  function music(name) {
+    if (!ac) return;
+    song = name ? SONGS[name] : null; step = 0; tempo = 1; nextT = ac.currentTime + 0.05;
+    if (!timer) timer = setInterval(schedule, 25);
+  }
+  function setTempo(t) { tempo = t; }
+  function toggleMute() {
+    muted = !muted;
+    if (master) master.gain.value = muted ? 0 : 0.9;
+    return muted;
+  }
+  return { init, play, music, setTempo, toggleMute, pauseAll, get muted() { return muted; } };
+})();
+
+// 第一次點擊或按鍵才能啟動聲音（瀏覽器規定）
+let audioStarted = false;
+function wakeAudio() {
+  SND.init();
+  if (!audioStarted) { audioStarted = true; if (state === 'title' || state === 'select') SND.music('title'); }
+}
+addEventListener('pointerdown', wakeAudio, true);
+addEventListener('keydown', wakeAudio, true);
+
+/* ============================================================
+   第 3 章：美術素材載入（圖集）
+   ============================================================ */
+const AC_ = window.ATLAS_CHARS || {};
+const AW = window.ATLAS_WORLD || { props: {}, proj: {}, fx: {}, bg: {} };
+const IMG = {};
+// 先載入旁邊同名的 .webp（檔案小很多，由 tools/make_webp.py 產生），沒有才用原本的 PNG
+function loadImg(key, src) {
+  return new Promise(res => {
+    if (!src) return res();
+    const im = new Image(), webp = src.replace(/\.png$/, '.webp');
+    let fallback = webp !== src;
+    im.onload = () => { IMG[key] = im; res(); };
+    im.onerror = () => { if (fallback) { fallback = false; im.src = src; } else res(); };   // 都載不到就用色塊代替
+    im.src = webp;
+  });
+}
+function loadAll() {
+  const jobs = [];
+  for (const [id, c] of Object.entries(AC_)) {
+    jobs.push(loadImg('port_' + id, c.portrait));
+    for (const [an, a] of Object.entries(c.anims || {})) jobs.push(loadImg(id + '_' + an, a.src));
+  }
+  for (const grp of ['props', 'proj', 'fx', 'bg']) for (const [k, v] of Object.entries(AW[grp] || {})) jobs.push(loadImg(grp + '_' + k, v.src));
+  let done = 0;
+  jobs.forEach(p => p.then(() => { done++; const pct = Math.floor(done / jobs.length * 100); $('ldFill').style.width = pct + '%'; $('ldPct').textContent = pct + '%'; }));
+  return Promise.all(jobs);
+}
+
+/* ============================================================
+   第 4 章：角色資料
+   type：hero 主角與對手／kaijin 怪人／boss 魔王／minion 小怪
+   atk.kind：swing 近戰、proj 投射物、cone 扇形範圍、jab 直線突刺、quake 地震
+   ============================================================ */
+const CH = {
+  arin: { name: '阿仁', type: 'hero', col: '#1fb5b5', hp: 120, scale: 1,
+    atk: { kind: 'swing', front: 560, back: 260, dx: .6, cd: .5, dmg: 32, n: 3, sfx: 'swing' },
+    sp: { kind: 'shoots', dur: 4.5, speed: 15000, label: '竹林衝天' },
+    atkLines: ['竹竿掃過去！', '借過借過！', '我是竹仁之光！'], spLine: '竹林——衝天！！', hurtLines: ['好痛！', '可惡…'],
+    desc: '<b>普攻・竹竿橫掃</b>：掃倒旁邊一排人<br><i>絕招・竹林衝天</i>：高速往前衝，地面一路冒出竹筍把人頂飛！' },
+  xiaozhu: { name: '小竹', type: 'hero', col: '#f5d000', hp: 110, scale: 1,
+    atk: { kind: 'swing', front: 900, back: 200, dx: .45, cd: .5, dmg: 30, n: 2, pow: 1.05, sfx: 'whip' },
+    sp: { kind: 'ram', dur: 4.2, speed: 16000, front: 500, dxw: .62, pow: 1.5, fx: 'bolt', label: '閃電跳繩' },
+    atkLines: ['跳繩甩出去！', '咻咻咻～', '不要擋路啦！'], spLine: '閃電跳繩，發動！', hurtLines: ['哎唷！', '你很過分耶！'],
+    desc: '<b>普攻・跳繩甩鞭</b>：打得很遠，專打前面的人<br><i>絕招・閃電跳繩</i>：全身帶電高速衝刺，碰到的全部飛走！' },
+  ajie: { name: '阿傑', type: 'hero', col: '#e53935', hp: 110, scale: 1,
+    atk: { kind: 'swing', front: 520, back: 240, dx: .55, cd: .7, dmg: 28, n: 2, sfx: 'swing' },
+    sp: { kind: 'barrage', proj: 'bag', every: .18, dur: 4, speed: 14000, label: '書包流星雨' },
+    atkLines: ['書包攻擊！', '眼鏡反光！'], spLine: '書包流星雨！', hurtLines: ['我的眼鏡！', '嗚哇！'],
+    desc: '<b>普攻・書包甩擊</b>：甩書包打旁邊的人<br><i>絕招・書包流星雨</i>：往前連發會追人的書包！' },
+  xiaoqing: { name: '小晴', type: 'hero', col: '#1e88e5', hp: 100, scale: 1,
+    atk: { kind: 'proj', proj: 'shuttle', front: 2400, back: 0, dx: .5, cd: .8, dmg: 24, n: 1, sfx: 'smash' },
+    sp: { kind: 'barrage', proj: 'shuttle', every: .12, dur: 4, speed: 14500, label: '連續殺球' },
+    atkLines: ['殺球！', '接得住嗎？'], spLine: '連續殺球！', hurtLines: ['痛死了！', '不算不算！'],
+    desc: '<b>普攻・羽球殺球</b>：遠距離射出羽毛球<br><i>絕招・連續殺球</i>：一口氣狂殺一整排羽毛球！' },
+  panghu: { name: '胖虎', type: 'hero', col: '#43a047', hp: 150, scale: 1.08,
+    atk: { kind: 'swing', front: 400, back: 200, dx: .5, cd: .9, dmg: 30, n: 2, pow: 1.5, sfx: 'bump' },
+    sp: { kind: 'ram', dur: 4.2, speed: 15500, front: 600, dxw: .7, pow: 1.6, fx: 'dust', label: '滾滾肉球' },
+    atkLines: ['肚子彈！', '看我的！'], spLine: '滾滾肉球！！', hurtLines: ['餓了…', '好痛喔！'],
+    desc: '<b>特長・血最多</b>：最耐打<br><b>普攻・肚子彈</b>：近距離，把人彈得很遠<br><i>絕招・滾滾肉球</i>：縮成肉球往前滾，撞飛一切！' },
+  yuanyuan: { name: '圓圓', type: 'hero', col: '#fb8c00', hp: 100, scale: 1,
+    atk: { kind: 'proj', proj: 'balloon', front: 1800, back: 0, dx: .5, cd: .9, dmg: 22, n: 1, splash: true, sfx: 'throw' },
+    sp: { kind: 'pulse', fx: 'splash', every: .32, dur: 4.2, speed: 14000, front: 700, back: 500, dxw: .75, label: '超大水球' },
+    atkLines: ['水球來囉！', '濕答答～'], spLine: '超大水球！', hurtLines: ['我的丸子頭！', '討厭！'],
+    desc: '<b>普攻・丟水球</b>：水球會濺開，一次打好幾個<br><i>絕招・超大水球</i>：一波波大水花把身邊的人沖走！' },
+  teacher: { name: '體育老師', type: 'hero', col: '#344d78', hp: 140, scale: 1.04,
+    atk: { kind: 'cone', front: 900, back: 200, dx: .9, cd: 1.1, dmg: 22, n: 4, pow: 1.1, sfx: 'whistle' },
+    sp: { kind: 'pulse', fx: 'ring', every: .4, dur: 4.2, speed: 14000, front: 900, back: 600, dxw: .95, label: '全體集合' },
+    atkLines: ['嗶——！犯規！', '跑步不准打架！'], spLine: '全體集合！！', hurtLines: ['反了反了！', '扣操行！'],
+    desc: '<b>普攻・哨子音波</b>：前方大範圍，最多打 4 人<br><i>絕招・全體集合</i>：連續震波，周圍全部震飛！' },
+  minion: { name: '考卷小怪', type: 'minion', col: '#b9a5e0', hp: 30, scale: 1, pts: 10,
+    atk: { kind: 'swing', front: 380, back: 200, dx: .42, cd: 1.4, dmg: 10, n: 1, pow: .8, sfx: 'slap' },
+    lines: ['零分！零分！', '沙沙沙～', '重考！'] },
+  pillow: { name: '午睡枕頭怪', type: 'kaijin', col: '#f5f5f5', hp: 210, scale: 1, cruise: 7400, pts: 70,
+    atk: { kind: 'cone', fx: 'zzz', front: 800, back: 300, dx: .8, cd: 1.5, dmg: 22, n: 3, pow: 1.0, slow: true, sfx: 'zzz' },
+    lines: ['呼…睡午覺時間…', '大家一起睡吧～', '吵什麼吵…'] },
+  mosquito: { name: '竹林蚊子怪', type: 'kaijin', col: '#7cb342', hp: 190, scale: 1, cruise: 7600, pts: 70,
+    atk: { kind: 'jab', front: 1100, back: 100, dx: .3, cd: 1.3, dmg: 30, n: 2, pow: 1.3, sfx: 'buzz' },
+    lines: ['嗡嗡嗡～', '叮你一個包！', '竹林是我的地盤！'] },
+  lunch: { name: '營養午餐怪', type: 'kaijin', col: '#b0bec5', hp: 220, scale: 1, cruise: 7300, pts: 70,
+    atk: { kind: 'proj', proj: 'pepper', front: 1800, back: 0, dx: .6, cd: 1.2, dmg: 24, n: 1, pow: 1.1, sfx: 'throw' },
+    lines: ['不准挑食！', '青椒吃下去！', '紅蘿蔔也要吃！'] },
+  boss: { name: '段考大魔王', type: 'boss', col: '#c62828', hp: 440, scale: 1, cruise: 8000, pts: 200,
+    atk: { kind: 'quake', front: 900, back: 600, dx: 1.1, cd: 2.0, dmg: 40, n: 6, pow: 1.6, sfx: 'quake' },
+    lines: ['時間到！停筆！', '全部不及格！哈哈哈！', '這座操場是我的考場！'] },
+};
+// 可選角色：7 位都能選，沒被選到的 6 位就是這場的對手
+const HEROES = ['arin', 'xiaozhu', 'ajie', 'xiaoqing', 'panghu', 'yuanyuan', 'teacher'];
+const N_MINION = 34;
+// 色塊代替時用的大致身高（圖片像素）
+const FALLBACK_H = { hero: 240, minion: 150, kaijin: 290, boss: 370 };
+
+/* ============================================================
+   第 5 章：跑道與場景佈置
+   一圈：直道 150 段 → 彎道 300 段 → 直道 300 段 → 彎道 300 段 → 直道 150 段
+   ============================================================ */
+const SEGS = [];
+function addRoad(n, curve) {
+  const ease = 60;
+  for (let i = 0; i < n; i++) {
+    let c = curve;
+    if (curve) { if (i < ease) c = curve * (i / ease); else if (i > n - ease) c = curve * ((n - i) / ease); }
+    SEGS.push({ i: SEGS.length, curve: c, deco: [] });
+  }
+}
+addRoad(150, 0); addRoad(300, -3.4); addRoad(300, 0); addRoad(300, -3.4); addRoad(150, 0);
+const NSEG = SEGS.length, LEN = NSEG * SEG;
+const segAt = i => SEGS[((i % NSEG) + NSEG) % NSEG];
+const wrapRel = d => { d = ((d % LEN) + LEN) % LEN; return d > LEN / 2 ? d - LEN : d; };
+
+// 路邊裝飾：司令台、看台、樹、竹叢、旗子（k：圖片名稱，x：橫向位置，sc：大小倍率）
+const PROP_SC = { stage: 2.3, bleachers: 1.9, tree1: 1.7, tree2: 1.6, tree3: 1.6, bamboo: 1.7, flag: 1.2, hurdle: 1.0, cone: 0.9 };
+function deco(i, k, x) { segAt(i).deco.push({ k, x }); }
+(function buildDeco() {
+  deco(70, 'stage', 2.0);
+  for (let i = 0; i < NSEG; i += 4) {
+    const home = i < 150 || i >= 1050;
+    if (home) { if (!(i > 40 && i < 100) && i % 8 === 0) deco(i, 'bleachers', 2.5); }
+    else if (i % 12 === 0) deco(i, pick(['tree1', 'tree2', 'tree3']), rnd(1.6, 2.2));
+    if (i % 16 === 8) deco(i, 'flag', -1.38);
+    if (i % 24 === 0 && !home) deco(i, pick(['tree1', 'bamboo', 'tree2']), rnd(2.6, 3.4));
+    if (i % 36 === 18) deco(i, pick(['bamboo', 'tree3']), rnd(-3.2, -2.4));
+  }
+})();
+
+// 跑道上的障礙物：跨欄、三角錐
+let OBS = [];
+function buildObs() {
+  OBS = [];
+  for (let n = 0; n < 22; n++) {
+    const k = Math.random() < .55 ? 'hurdle' : 'cone';
+    OBS.push({ k, z: rnd(60, NSEG - 20) * SEG, x: laneX(Math.floor(rnd(0, LANES))), w: k === 'hurdle' ? .33 : .18, broken: 0, h: 0, vh: 0, vx: 0, rot: 0 });
+  }
+}
+
+/* ============================================================
+   第 6 章：遊戲狀態與建立賽局
+   ============================================================ */
+let S = null, state = 'title', heroSel = 'arin', paused = false;
+const keys = {}, pressed = {};
+const joy = { x: 0, y: 0, on: false };
+let shake = 0, flash = 0, hitStop = 0, punchX = 0, punchY = 0, punchT = 9, zoomP = 0, smackN = 0;
+
+function makeRunner(key, isPlayer, lane, dist) {
+  const d = CH[key];
+  return {
+    key, d, isPlayer, type: d.type, name: d.name, col: d.col, isHero: d.type === 'hero',
+    hp: d.hp, hpMax: d.hp, x: laneX(lane) + rnd(-.06, .06), dist, speed: 0,
+    cruise: isPlayer ? 7200 : d.cruise || (d.type === 'hero' ? rnd(7100, 7700) : rnd(5600, 7000)),
+    stam: 100, tired: false, gauge: isPlayer ? 25 : rnd(0, 30),
+    atkT: 0, atkCd: isPlayer ? 0 : rnd(.5, 2), atkSide: 1, atkHit: false, ko: null, sp: null, spUsed: false, inv: 0,
+    finished: false, finishT: 0, anim: rnd(0, 8), kos: 0, pts: 0, downs: 0, laneT: lane, aiT: rnd(1, 3), say: null,
+    trip: 0, stun: 0, hitT: 0, slowT: 0, boost: 0, lap: 0, sprintT: 0, scale: d.scale || 1,
+    aggr: d.type === 'minion' ? rnd(.6, 1.2) : rnd(.8, 1.3),
+  };
+}
+function startRace() {
+  buildObs();
+  const R = [], me = makeRunner(heroSel, true, 2, 0);
+  const rivals = HEROES.filter(k => k !== heroSel);
+  rivals.forEach((k, i) => R.push(makeRunner(k, false, [0, 5, 3, 1, 4, 2][i], [900, 1500, 300, 600, 1200, 2000][i])));
+  ['pillow', 'mosquito', 'lunch'].forEach((k, i) => R.push(makeRunner(k, false, [1, 4, 2][i], [3500, 6500, 11000][i])));
+  R.push(makeRunner('boss', false, 3, 16000));
+  // 小怪一小隊一小隊（4～6 隻）擋在跑道上，平均散在整圈
+  for (let i = 0, sq = 0; i < N_MINION; sq++) {
+    const n = Math.min(N_MINION - i, 4 + (sq % 3)), lane0 = Math.floor(rnd(0, LANES - 2)), z0 = 1100 + sq * (LEN * .92 / 7) + rnd(-200, 200);
+    for (let j = 0; j < n; j++, i++) R.push(makeRunner('minion', false, lane0 + (j % 3), z0 + Math.floor(j / 3) * 140 + rnd(-50, 50)));
+  }
+  R.push(me);
+  S = { R, me, t: 0, count: 3.4, fx: [], proj: [], nums: [], feed: [], camX: me.x * ROADW, bgOff: 0, cloudOff: 0,
+        placeOrder: [], over: 0, resultShown: false, msg: null, combo: 0, comboT: 0, bestCombo: 0, target: null, targetT: 0, banner: null, warn: null };
+  state = 'race'; paused = false; camD = CAMD; zoomP = 0; punchT = 9; hitStop = 0;
+  SND.music('race'); SND.play('bell', .6);
+  startTutorial();
+}
+
+/* ============================================================
+   第 7 章：輸入（鍵盤、左邊香菇頭、右邊四顆按鈕）
+   ============================================================ */
+const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
+  KeyZ: 'atkl', KeyJ: 'atkl', KeyC: 'atkr', KeyL: 'atkr', KeyX: 'sp', KeyK: 'sp', Space: 'sp', ShiftLeft: 'up', Escape: 'esc', KeyP: 'esc', KeyM: 'mute', Enter: 'enter' };
+addEventListener('keydown', e => { const k = KEYMAP[e.code]; if (!k) return; e.preventDefault(); if (!keys[k]) pressed[k] = true; keys[k] = true; });
+addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
+document.querySelectorAll('.rb').forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} if (!keys[k]) pressed[k] = true; keys[k] = true; b.classList.add('on'); });
+  const off = e => { e.preventDefault(); keys[k] = false; b.classList.remove('on'); };
+  b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off);
+});
+(function joystick() {
+  const base = $('joy'), knob = $('knob'); let id = null;
+  const move = e => {
+    const r = base.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2;
+    let dx = (e.clientX - cx) / R, dy = (e.clientY - cy) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+    joy.x = dx; joy.y = dy; knob.style.transform = `translate(${dx * 52}px,${dy * 52}px)`;
+  };
+  base.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { base.setPointerCapture(id); } catch (_) {} joy.on = true; move(e); });
+  base.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
+  const end = e => { if (e.pointerId !== id) return; id = null; joy.on = false; joy.x = joy.y = 0; knob.style.transform = ''; };
+  base.addEventListener('pointerup', end); base.addEventListener('pointercancel', end);
+})();
+document.addEventListener('dblclick', e => e.preventDefault());
+function playerInput() {
+  const jx = joy.on ? joy.x : 0, jy = joy.on ? joy.y : 0;
+  return {
+    steer: clamp((keys.right ? 1 : 0) - (keys.left ? 1 : 0) + (Math.abs(jx) > .15 ? jx * 1.25 : 0), -1, 1),
+    up: !!keys.up || jy < -.55, down: !!keys.down || jy > .6,
+  };
+}
+
+/* ============================================================
+   第 8 章：戰鬥（出手、命中判定、打飛、保齡球）
+   ============================================================ */
+function say(r, t, dur) { r.say = { t, life: dur || 1.6 }; }
+function addNum(r, t, col, big) { S.nums.push({ r, t: 0, txt: t, col, big }); }
+function addFeed(name, who, tag, tagCol, pts, big) { S.feed.unshift({ who, name, tag, tagCol, pts, life: 3.5, t: 0, big }); if (S.feed.length > 5) S.feed.length = 5; }
+function addFx(f) { f.t = 0; S.fx.push(f); }
+function addProj(p) { p.t = 0; S.proj.push(p); }
+function stopFor(v) { hitStop = Math.max(hitStop, v); }
+function camPunch(dir, amp, zoom) { punchX = dir * amp; punchY = -amp * .35; punchT = 0; zoomP = Math.max(zoomP, zoom); }
+function vibrate(ms) { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (_) {} }
+function gainGauge(r, v) {
+  if (r.sp) return;
+  const before = r.gauge; r.gauge = Math.min(100, r.gauge + v);
+  if (r.isPlayer && before < 100 && r.gauge >= 100) SND.play('ready', .8);
+}
+function smack(out, heavy) { if (smackN++ < 2) SND.play(out ? 'ko' : heavy ? 'heavy' : 'hit', out ? .8 : .7); }
+
+// 打中一個人。回傳 true 代表打倒（血量歸零）
+function knock(t, dir, pow, by, dmg, chain) {
+  if (t.ko || t.sp || t.inv > 0) return false;
+  if (t.type === 'boss') pow *= .7;                                   // 魔王很重，比較不會飛
+  const heavyT = t.type !== 'minion' && !t.isPlayer;                 // 大隻的：怪人、魔王、對手
+  const light = !!by && by.isPlayer && !by.sp && pow < 1.3 && !chain;  // 玩家的普通攻擊
+  const fin = light && heavyT && t.stagBy === by && t.stagT > 0 && (t.stagN || 0) >= 2;   // 連打第三下：重擊
+  dmg = Math.round(dmg * rnd(.9, 1.15) * (t.isPlayer && by && by.sp ? .5 : 1) * (fin ? 1.5 : 1));
+  t.hp -= dmg;
+  const out = t.hp <= 0, oneShot = out && t.hp + dmg >= t.hpMax;
+  const mine = (by && by.isPlayer) || t.isPlayer;
+
+  // 玩家被普通攻擊：只踉蹌一下，不會整個倒地
+  if (t.isPlayer && !out && !(by && by.sp)) {
+    t.speed *= .6; t.inv = .9; t.hitT = .16; t.atkT = 0; t.x = clamp(t.x + dir * .12, -1.45, 1.45);
+    addNum(t, '-' + dmg, '#ff6b6b'); SND.play('hurt', .7); smack(false);
+    if (by) gainGauge(by, 8);
+    addFx({ k: 'hit', fol: t, z: t.dist, x: t.x, y: 380 * t.scale, life: .15 });
+    stopFor(.05); shake = Math.max(shake, .12); camPunch(dir, 7, .02); vibrate(20);
+    if (Math.random() < .5) say(t, pick(['好痛！', '哇！', '可惡！', '別擋路！']), .8);
+    return false;
+  }
+  if (by) { gainGauge(by, 8); if (by.isPlayer) { S.target = t; S.targetT = 5; } }
+  if (by && !by.ko) {   // 打人的好處：打中回一點血，打倒就加速並回比較多血
+    const heal = out ? (t.type === 'minion' ? 8 : t.type === 'boss' ? 40 : 20) : 2;
+    const before = by.hp; by.hp = Math.min(by.hpMax, by.hp + heal);
+    if (out) { by.boost = Math.max(by.boost, t.type === 'minion' ? 1.2 : 2.2); by.speed = Math.max(by.speed, by.cruise + 1500); }
+    if (by.isPlayer && out && by.hp > before) addNum(by, '+' + Math.round(by.hp - before), '#5cff7a', true);
+    if (by.isPlayer && out) S.boostMsg = 1;
+  }
+  // 大隻的被玩家普通攻擊：前兩下只硬直，第三下才打飛
+  if ((light || chain) && heavyT && !out && !fin) {
+    if (light) { t.stagN = t.stagBy === by && t.stagT > 0 ? (t.stagN || 0) + 1 : 1; t.stagBy = by; t.stagT = .65; }
+    t.stun = chain ? .1 : t.stagN >= 2 ? .16 : .12; t.hitT = .14; t.atkT = 0; t.atkCd = Math.max(t.atkCd, .45);
+    if (by) { if (t.preSp == null) t.preSp = t.speed; t.speed = by.speed; }
+    t.x = clamp(t.x + dir * .03, -1.45, 1.45);
+    addNum(t, '-' + dmg, by && by.isPlayer ? '#ffe14d' : '#ff6b6b'); smack(false);
+    addFx({ k: 'hit', fol: t, z: t.dist, x: t.x, y: 380 * t.scale, life: .15 });
+    if (mine && !chain) { stopFor(.04); camPunch(dir, 3, .012); shake = Math.max(shake, .05); vibrate(15); }
+    if (t.isHero && t.d.hurtLines && Math.random() < .25) say(t, pick(t.d.hurtLines));
+    return false;
+  }
+  // 打飛：被玩家打飛的跟著玩家一起往前飛，才看得到飛出去、落地、滑行
+  const carried = !t.isPlayer && !!by && by.isPlayer;
+  t.stagN = 0; t.stun = 0; t.preSp = null;
+  t.ko = { t: out ? (t.isPlayer ? 2.2 : 3.2) : 1.1 + pow * .2, h: 0, vh: (out ? 1900 : 1300) * (fin ? 1.25 : 1) * pow / Math.max(1, t.scale * .9),
+           vx: dir * (carried ? .75 : 1.5) * pow, spin: 0, dir, out, by: carried ? by : null, rel: out || fin ? 1500 : 1100, bowl: !!by && by.isPlayer && !chain };
+  if (carried) { t.speed = by.speed + t.ko.rel; t.ko.t += t.ko.vh / 1800; } else t.speed *= .25;
+  t.atkT = 0; t.gauge = Math.min(100, t.gauge + 6);
+  addNum(t, '-' + dmg, by && by.isPlayer ? '#ffe14d' : '#ff6b6b', out);
+  if (out) {
+    t.downs++;
+    if (by) {
+      by.kos++; by.pts += t.d.pts || 50; gainGauge(by, t.type === 'minion' ? 10 : 18);
+      if (by.isPlayer) {
+        const tag = by.sp ? ['絕招', '#ad1457'] : t.type === 'boss' ? ['打倒魔王', '#6a1b9a'] : chain ? ['保齡球', '#00838f'] : oneShot ? ['一擊', '#d32f2f'] : pow >= 1.3 ? ['打飛', '#e65100'] : ['擊破', '#c62828'];
+        addFeed(t.name, t.key, tag[0], tag[1], t.d.pts || 50, t.type !== 'minion');
+        S.combo++; S.comboT = 3; S.comboPop = 0; S.bestCombo = Math.max(S.bestCombo, S.combo);
+        if (t.type !== 'minion') { S.msg = { t: '擊破 ' + t.name + '！', life: 1.8 }; flash = .15; }
+      }
+    }
+  }
+  smack(out, fin || heavyT);
+  if (fin && by && by.isPlayer) addFx({ k: 'tag', fol: t, z: t.dist, x: t.x, y: 620 * t.scale, life: .6, txt: '重擊！', col: '#ff8f00' });
+  t.hitT = .14;
+  addFx({ k: 'hit', fol: t, z: t.dist, x: t.x, y: 380 * t.scale, life: .2, big: out || fin || heavyT });
+  if (mine && !chain) {
+    const top = out && heavyT;
+    stopFor(top ? .1 : (out || fin || heavyT) ? .07 : .05);
+    if (by && by.isPlayer) camPunch(dir, top ? 9 : 5, top ? .035 : .02);
+    vibrate(out ? 45 : 25);
+  }
+  if (t.isPlayer) { shake = .35; if (out) S.msg = { t: '被擊倒了！', life: 1.6 }; else if (t.d.hurtLines) say(t, pick(t.d.hurtLines)); }
+  else if (by && by.isPlayer) { shake = Math.max(shake, out ? .16 : .08); if (t.isHero && t.d.hurtLines && Math.random() < .5) say(t, pick(t.d.hurtLines)); }
+  return out;
+}
+
+// 找出攻擊範圍內的對象。side：-1 左打、1 右打、0 不限
+function zoneTargets(r, def, side) {
+  const out = [];
+  for (const o of S.R) {
+    if (o === r || o.ko || o.sp) continue;
+    if (!r.isPlayer && !o.isPlayer && o.type === r.type && r.type !== 'hero') continue;   // 小怪不打小怪、怪人不打怪人
+    if (!r.isPlayer && !r.isHero && !o.isPlayer && !o.isHero) continue;                  // 怪物只打人
+    const dz = wrapRel(o.dist - r.dist), dx = o.x - r.x;
+    if (dz < -def.back || dz > def.front || Math.abs(dx) > def.dx) continue;
+    if (side) { if (dz < -120) continue; if (dx * side < -.2) continue; }
+    out.push({ o, dz, dx, d: Math.abs(dz) / 1000 + Math.abs(dx) });
+  }
+  return out.sort((a, b) => a.d - b.d);
+}
+
+const ATK_T = .34;     // 出手動作時間
+function attack(r, forceSide) {
+  if (r.atkCd > 0 || r.ko || r.sp || r.trip > 0 || r.stun > 0) return false;
+  const def = r.d.atk, c = zoneTargets(r, def, forceSide || 0);
+  const side = forceSide || (c.length ? (Math.sign(c[0].dx) || (r.x > 0 ? -1 : 1)) : r.atkSide);
+  r.atkSide = side; r.atkT = ATK_T; r.atkCd = r.isPlayer ? .28 : def.cd; r.atkHit = false;
+  r.atkTg = r.isPlayer ? c.map(e => e.o) : null;
+  if (r.isPlayer || nearMe(r, 2500)) SND.play(def.sfx, r.isPlayer ? .9 : .35);
+  if (r.isPlayer && Math.random() < .3) say(r, pick(r.d.atkLines), 1.2);
+  else if (!r.isPlayer && r.type !== 'minion' && Math.random() < .25) say(r, pick(r.isHero ? r.d.atkLines : r.d.lines), 1.4);
+  if (def.kind === 'proj') {   // 投射物：出手時就丟出去
+    const tg = c.length ? c[0].o : null;
+    addProj({ k: def.proj === 'pepper' ? pick(['pepper', 'carrot']) : def.proj, owner: r, tgt: tg, z: r.dist + 150, x: r.x + side * .1, y: 420,
+              vz: r.speed + 6000, vx: tg ? (tg.x - r.x) * 2 : side * .3, life: 1.2, dmg: def.dmg, pow: def.pow || 1.1, splash: def.splash, home: true });
+  }
+  if (def.kind === 'cone') for (let i = 0; i < 6; i++) addFx({ k: def.fx === 'zzz' ? 'zzz' : 'ring', z: r.dist + rnd(100, def.front), x: r.x + side * rnd(0, .3), y: rnd(150, 450), vz: r.speed, vx: side * .3, vy: 80, life: .6, small: true });
+  if (def.kind === 'swing' || def.kind === 'jab') addFx({ k: 'swoosh', owner: r, side, life: .19, small: r.type === 'minion' });
+  if (def.kind === 'quake') { addFx({ k: 'ring', z: r.dist, x: r.x, life: .6, big: true }); if (nearMe(r, 2500)) shake = .3; }
+  return true;
+}
+function nearMe(r, d) { return S && S.me && Math.abs(wrapRel(S.me.dist - r.dist)) < d; }
+function resolveAttack(r) {
+  const def = r.d.atk;
+  if (def.kind === 'proj') return;
+  const c = zoneTargets(r, def, def.kind === 'quake' ? 0 : r.atkSide);
+  // 衝刺時對方可能已經掉到身後：出手時記下的人放寬一點判定，才不會「明明揮到卻沒中」
+  if (r.atkTg) for (const o of r.atkTg) {
+    if (o.ko || o.sp || c.some(e => e.o === o)) continue;
+    const dz = wrapRel(o.dist - r.dist), dx = o.x - r.x;
+    if (dz > -def.back - 320 && dz < def.front + 320 && Math.abs(dx) <= def.dx + .1) c.push({ o, dz, dx, d: 9 });
+  }
+  let kos = 0;
+  c.slice(0, def.n || 1).forEach(t => {
+    if (def.slow) t.o.slowT = 1.5;      // 瞌睡泡泡：打到的人 1.5 秒內變慢
+    if (knock(t.o, Math.sign(t.dx) || r.atkSide, def.pow || 1, r, def.dmg)) kos++;
+  });
+  if (r.isPlayer && kos >= 3) { addFeed('一整群', null, '一網打盡', '#4527a0', kos * 40, true); r.pts += kos * 40; S.msg = { t: '一次打飛 ' + kos + ' 人！', life: 1.3 }; }
+}
+
+/* ============================================================
+   第 9 章：絕招與投射物
+   sp.kind：shoots 竹筍、ram 衝撞、barrage 連發、pulse 震波
+   ============================================================ */
+const SPD = 60;   // 絕招傷害
+function special(r) {
+  if (r.sp || r.ko || !r.isHero || r.gauge < 100) return false;
+  const d = r.d.sp;
+  r.gauge = 0; r.sp = { t: 0, n: 0, d }; r.atkT = 0; r.trip = 0; r.spUsed = true;
+  say(r, r.d.spLine, 2.2);
+  if (r.isPlayer) { flash = .25; S.msg = { t: '絕招・' + d.label + '！', life: 1.6 }; shake = .2; }
+  if (r.isPlayer || nearMe(r, 3000)) SND.play('special', r.isPlayer ? 1 : .4);
+  return true;
+}
+function updateSpecial(r, dt) {
+  const s = r.sp, d = s.d; s.t += dt; s.n -= dt;
+  if (d.kind === 'shoots') {         // 阿仁：前方地面一波波冒出竹筍
+    if (s.n <= 0) {
+      s.n = .14;
+      addProj({ k: 'shoot', owner: r, z: r.dist + rnd(700, 2400), x: clamp(r.x + rnd(-.9, .9), -1.2, 1.2), y: 0, vz: 0, vx: 0, life: .7, dmg: SPD, pow: 1.5, ground: true });
+      if (r.isPlayer && Math.random() < .5) SND.play('shoot', .5);
+    }
+    ram(r, 350, .45, 1.4);
+  }
+  if (d.kind === 'ram') {            // 小竹、胖虎：高速衝撞
+    if (Math.random() < .5) addFx({ k: d.fx === 'bolt' ? 'bolt' : 'dust', fol: r, z: r.dist, x: r.x, y: d.fx === 'bolt' ? 300 : 30, life: .25 });
+    if (d.fx === 'bolt' && r.isPlayer && Math.random() < .12) SND.play('bolt', .5);
+    ram(r, d.front, d.dxw, d.pow);
+  }
+  if (d.kind === 'barrage') {        // 阿傑、小晴：往前連發
+    if (s.n <= 0) {
+      s.n = d.every;
+      const ahead = S.R.filter(o => o !== r && !o.ko && !o.sp && wrapRel(o.dist - r.dist) > -200 && wrapRel(o.dist - r.dist) < 6000)
+        .sort((a, b) => wrapRel(a.dist - r.dist) - wrapRel(b.dist - r.dist));
+      const tg = ahead.length ? ahead[Math.floor(Math.random() * Math.min(4, ahead.length))] : null;
+      addProj({ k: d.proj, owner: r, tgt: tg, z: r.dist + 150, x: r.x + rnd(-.15, .15), y: 480, vz: r.speed + 6000, vx: rnd(-.6, .6), life: 1.6, dmg: SPD, pow: 1.4, home: true });
+      if (nearMe(r, 2500)) SND.play('pew', r.isPlayer ? .4 : .15);
+    }
+    ram(r, 300, .4, 1.3);
+  }
+  if (d.kind === 'pulse') {          // 圓圓、體育老師：連續震波
+    if (s.n <= 0) {
+      s.n = d.every;
+      addFx({ k: d.fx, z: r.dist, x: r.x, life: .45, big: true });
+      if (nearMe(r, 2500)) SND.play(d.fx === 'splash' ? 'splash' : 'whistle', r.isPlayer ? .6 : .25);
+      for (const o of S.R) { if (o === r) continue; const dz = wrapRel(o.dist - r.dist), dx = o.x - r.x; if (dz > -d.back && dz < d.front && Math.abs(dx) < d.dxw) knock(o, Math.sign(dx) || 1, 1.4, r, SPD); }
+    }
+  }
+  if (s.t >= d.dur) { r.sp = null; r.speed = Math.min(r.speed, 10500); }
+}
+// 衝撞：前方範圍內的人和障礙物全部撞飛
+function ram(r, front, dxw, pow) {
+  for (const o of S.R) { if (o === r) continue; const dz = wrapRel(o.dist - r.dist), dx = o.x - r.x; if (dz > -150 && dz < front && Math.abs(dx) < dxw) knock(o, Math.sign(dx) || (Math.random() < .5 ? -1 : 1), pow, r, SPD); }
+  for (const ob of OBS) { if (ob.broken > 0) continue; const dz = wrapRel(ob.z - r.dist), dx = ob.x - r.x; if (dz > -100 && dz < front && Math.abs(dx) < dxw + ob.w / 2) breakObs(ob, Math.sign(dx) || 1); }
+}
+function breakObs(ob, dir) { ob.broken = 10; ob.h = 0; ob.vh = 1400; ob.vx = dir * 1.2; ob.rot = 0; }
+function updateProj(dt) {
+  for (const p of S.proj) {
+    p.t += dt;
+    if (p.ground) {                  // 竹筍：冒出來的那一下才有攻擊判定
+      if (!p.hit && p.t > .12) {
+        p.hit = true;
+        for (const o of S.R) { if (o === p.owner) continue; if (Math.abs(wrapRel(o.dist - p.z)) < 260 && Math.abs(o.x - p.x) < .28) knock(o, Math.sign(o.x - p.x) || 1, p.pow, p.owner, p.dmg); }
+        addFx({ k: 'dust', z: p.z, x: p.x, y: 20, life: .35 });
+      }
+      continue;
+    }
+    if (p.home && p.tgt && !p.tgt.ko) {   // 會追人的投射物
+      const dz = wrapRel(p.tgt.dist - p.z);
+      p.vx += clamp((p.tgt.x - p.x) * 14, -12, 12) * dt; p.vx *= Math.pow(.25, dt);
+      if (dz < 0) p.vz = p.tgt.speed;
+    }
+    p.z += p.vz * dt; p.x += p.vx * dt;
+    for (const o of S.R) {
+      if (o === p.owner || o.ko || o.sp) continue;
+      if (!p.owner.isPlayer && !p.owner.isHero && !o.isPlayer && !o.isHero) continue;
+      if (Math.abs(wrapRel(o.dist - p.z)) < 260 && Math.abs(o.x - p.x) < .2) {
+        knock(o, Math.sign(o.x - p.owner.x) || 1, p.pow, p.owner, p.dmg);
+        if (p.splash) {   // 水球濺開：旁邊的人也被波及
+          for (const o2 of S.R) if (o2 !== o && o2 !== p.owner && Math.abs(wrapRel(o2.dist - p.z)) < 420 && Math.abs(o2.x - p.x) < .5) knock(o2, Math.sign(o2.x - p.x) || 1, .9, p.owner, Math.round(p.dmg * .6));
+          addFx({ k: 'splash', z: p.z, x: p.x, y: 200, life: .35 }); if (nearMe(o, 2500)) SND.play('splash', .5);
+        } else addFx({ k: 'hit', z: p.z, x: p.x, y: 350, life: .2 });
+        p.t = 99; break;
+      }
+    }
+  }
+  S.proj = S.proj.filter(p => p.t < p.life);
+}
+
+/* ============================================================
+   第 10 章：電腦 AI（對手、怪人、魔王、小怪）
+   ============================================================ */
+function aiInput(r, dt) {
+  const inp = { up: false, down: false, steer: 0 };
+  if (r.finished) return inp;
+  r.aiT -= dt;
+  // 橡皮筋：落後太多就加速、領先太多就放慢，讓整場都有人在身邊
+  const behind = S.me.dist - r.dist, base = r.cruise0 || (r.cruise0 = r.cruise);
+  if (r.type === 'minion') r.cruise = clamp(base + (behind > 4000 ? 2600 : behind < -9000 ? -1500 : 0), 4500, 9800);
+  else r.cruise = clamp(base + (behind > 3000 ? 1600 : behind < -6000 ? -1000 : 0), 5200, 9400);
+  if (r.stam > 70 && Math.random() < dt * .35) r.sprintT = rnd(1, 2.5);
+  if (r.sprintT > 0) { r.sprintT -= dt; inp.up = true; }
+  // 閃避前方的障礙物（怪人和魔王直接撞過去）
+  if (r.type !== 'boss' && r.type !== 'kaijin') for (const ob of OBS) {
+    if (ob.broken > 0) continue;
+    const dz = wrapRel(ob.z - r.dist);
+    if (dz > 0 && dz < 2600 && Math.abs(ob.x - laneX(r.laneT)) < ob.w / 2 + .12) { r.laneT = clamp(r.laneT + (r.laneT < 3 ? 1 : -1) * (Math.random() < .8 ? 1 : -1), 0, LANES - 1); break; }
+  }
+  if (r.aiT <= 0) {
+    r.aiT = rnd(1.8, 4);
+    const meRel = wrapRel(S.me.dist - r.dist);
+    if (!r.isHero && Math.abs(meRel) < 2500 && Math.random() < .6 * r.aggr) r.laneT = clamp(Math.round((S.me.x + 1) * LANES / 2 - .5), 0, LANES - 1);   // 怪物會靠過來找玩家
+    else {
+      const near = zoneTargets(r, { front: 1800, back: 600, dx: 1.2 }, 0)[0];
+      if (near && Math.random() < .5 * r.aggr) r.laneT = clamp(Math.round((near.o.x + 1) * LANES / 2 - .5), 0, LANES - 1);
+      else if (Math.random() < .4) r.laneT = clamp(r.laneT + (Math.random() < .5 ? -1 : 1), 0, LANES - 1);
+    }
+  }
+  const tx = laneX(r.laneT);
+  inp.steer = r.x < tx - .04 ? .8 : r.x > tx + .04 ? -.8 : 0;
+  if (r.atkCd <= 0 && zoneTargets(r, r.d.atk, 0).length && Math.random() < dt * 3 * r.aggr) attack(r);
+  // 對手放絕招：在玩家附近（前後 3000 以內）才放，玩家才看得到、有壓迫感；
+  // 每場最多放 2 次，第二次要隔 40 秒以上。離玩家太遠太久的話，60 秒後也會放（才追得上來）
+  if (r.isHero && r.gauge >= 100 && S.t > 15 && (r.spN || 0) < 2 && S.t - (r.spT || -99) > 40) {
+    const near = Math.abs(wrapRel(S.me.dist - r.dist)) < 3000;
+    if ((near && Math.random() < dt * 1.2) || (S.t > 60 && Math.random() < dt * .1)) { if (special(r)) { r.spN = (r.spN || 0) + 1; r.spT = S.t; } }
+  }
+  return inp;
+}
+
+/* ============================================================
+   第 11 章：更新（每一格畫面的遊戲邏輯）
+   ============================================================ */
+function updateRunner(r, dt, inp) {
+  r.atkCd -= dt; r.inv -= dt; r.hitT -= dt; r.slowT -= dt;
+  if (r.say) { r.say.life -= dt; if (r.say.life <= 0) r.say = null; }
+  if (r.stagT > 0) { r.stagT -= dt; if (r.stagT <= 0) r.stagN = 0; }
+
+  // 被打飛：空中拋物線、落地彈一下、滑行，再爬起來
+  if (r.ko) {
+    const k = r.ko; k.t -= dt; k.vh -= 3600 * dt; k.h += k.vh * dt;
+    if (k.h <= 0) {
+      if (!k.landed) {
+        k.landed = true;
+        addFx({ k: 'dust', z: r.dist, x: r.x, y: 20, life: .4 });
+        if (!r.isPlayer && nearMe(r, 1800)) shake = Math.max(shake, .05);
+      }
+      if (k.vh < -900 && !k.bounced) { k.bounced = true; k.h = 1; k.vh *= -.3; } else { k.h = 0; k.vh = 0; }
+    }
+    const air = k.h > 0;
+    if (air && k.by && !k.bounced) { k.rel *= Math.pow(.04, dt); if (!k.by.ko) r.speed = k.by.speed + k.rel; }
+    else r.speed = air ? Math.max(0, r.speed - 3600 * dt) : Math.max(0, r.speed * Math.pow(.002, dt) - 6000 * dt);
+    if (air) k.airT = (k.airT || 0) + dt;
+    r.x += k.vx * dt; k.vx *= Math.pow(.2, dt); k.spin += dt * (air && k.airT > .14 ? 14 : 0) * k.dir;
+    r.x = clamp(r.x, -1.7, 1.7); r.dist += r.speed * dt;
+    if (air && k.bowl) for (const o of S.R) {   // 人體保齡球：飛出去的人撞到前面的人
+      if (o === r || o === k.by || o.ko || o.sp || o.isPlayer || o.inv > 0) continue;
+      if (Math.abs(wrapRel(o.dist - r.dist)) < 170 && Math.abs(o.x - r.x) < .16) { k.bowl = false; SND.play('bowl', .6); knock(o, Math.sign(o.x - r.x) || k.dir, .9, k.by, 16, true); break; }
+    }
+    if (k.t <= 0) { r.ko = null; r.speed = 1500; r.inv = r.isPlayer ? 2.2 : 1; if (k.out) r.hp = r.hpMax; }
+    return;
+  }
+  if (r.trip > 0) { r.trip -= dt; r.speed = Math.max(0, r.speed - (r.isPlayer ? 5000 : 12000) * dt); r.dist += r.speed * dt; return; }
+  if (r.stun > 0) {
+    r.stun -= dt; r.dist += r.speed * dt; r.anim += dt * 3;
+    if (r.stun <= 0 && r.preSp != null) { r.speed = Math.min(r.speed, r.preSp * .9); r.preSp = null; }
+    return;
+  }
+  if (r.sp) updateSpecial(r, dt);
+
+  // 衝刺與體力
+  const sprinting = inp.up && !r.tired && !r.sp && !r.finished;
+  if (sprinting) { r.stam -= 24 * dt; if (r.stam <= 0) { r.stam = 0; r.tired = true; } }
+  else { r.stam = Math.min(100, r.stam + 15 * dt); if (r.tired && r.stam >= 35) r.tired = false; }
+  if (r.isPlayer && sprinting && !r._spr) SND.play('wind', .6);
+  r._spr = sprinting;
+  r.aura = clamp((r.aura || 0) + ((sprinting || r.boost > 0) ? dt * 6 : -dt * 3.5), 0, 1);
+
+  // 目標速度
+  let tgt = r.cruise;
+  if (sprinting) tgt = r.isPlayer ? 10400 : r.cruise + 2400;
+  if (inp.down) tgt = 3800;
+  if (Math.abs(r.x) > 1.14) tgt = Math.min(tgt, 4200);          // 跑到草地上會變慢
+  if (r.slowT > 0) tgt *= .6;                                    // 被瞌睡泡泡打到
+  if (r.boost > 0) {
+    r.boost -= dt; tgt = Math.max(tgt, (r.isPlayer ? 10400 : r.cruise + 2400) + 2600);
+    if (Math.random() < .3) addFx({ k: 'dust', z: r.dist - 120, x: r.x + rnd(-.1, .1), y: 30, vz: r.speed * .5, life: .4, small: true });
+  }
+  if (r.sp) tgt = r.d.sp.speed;
+  if (r.finished) tgt = r.isPlayer ? 3000 : 5200;
+  const acc = r.speed < tgt ? (r.sp || r.boost > 0 ? 14000 : 5200) : 7000;
+  r.speed = r.speed < tgt ? Math.min(tgt, r.speed + acc * dt) : Math.max(tgt, r.speed - acc * dt);
+
+  // 左右移動，轉彎有一點離心力
+  r.x += (inp.steer || 0) * (r.sp ? 1.9 : 1.45) * dt;
+  r.x -= segAt(Math.floor(r.dist / SEG)).curve * (r.speed / 10000) * (r.speed / 10000) * dt * .1;
+  r.x = clamp(r.x, -1.45, 1.45);
+  r.dist += r.speed * dt;
+  r.anim += dt * (2 + r.speed / 900);
+  const stp = Math.floor(r.anim);
+  // 腳步聲：只有衝刺時才有，而且很小聲，平常跑步不吵
+  if (stp !== r._stp) { r._stp = stp; if (r.isPlayer && sprinting && stp % 2 === 0) SND.play('step', .35, 1.2); }
+  r.gauge = Math.min(100, r.gauge + (r.isPlayer ? 2.4 : 1.5) * dt);
+  if (r.isPlayer && r.gauge >= 100 && !r._full) SND.play('ready', .7);
+  r._full = r.gauge >= 100;
+
+  // 出手判定在動作進行到一半時
+  if (r.atkT > 0) { r.atkT -= dt * (r.isPlayer ? 1.5 : 1); if (!r.atkHit && r.atkT < .22) { r.atkHit = true; resolveAttack(r); } }
+
+  // 撞到障礙物
+  if (!r.sp) for (const ob of OBS) {
+    if (ob.broken > 0) continue;
+    const dz = wrapRel(ob.z - r.dist);
+    if (dz > -r.speed * dt - 10 && dz <= 0 && Math.abs(ob.x - r.x) < ob.w / 2 + .06) {
+      if (r.type === 'boss' || r.type === 'kaijin') { breakObs(ob, r.x > ob.x ? -1 : 1); break; }
+      r.trip = r.isPlayer ? .35 : .75; r.speed *= r.isPlayer ? .6 : .3; breakObs(ob, r.x > ob.x ? -1 : 1); ob.broken = 6;
+      if (r.isPlayer) { shake = .25; SND.play('trip', .8); say(r, pick(['哎呀！', '誰放的跨欄！', '痛痛痛…']), 1.2); }
+      break;
+    }
+  }
+}
+
+function update(dt) {
+  // 起跑倒數
+  if (S.count > 0) {
+    const before = Math.ceil(S.count); S.count -= dt; const after = Math.ceil(S.count);
+    if (after !== before && after > 0 && after <= 3) SND.play('beep');
+    if (S.count <= 0) { SND.play('go'); SND.play('gun', .8); }
+    return;
+  }
+  const me = S.me, R = S.R;
+  if (me.ko || me.sp || me.trip > 0 || me.finished) me.queuedSide = 0;
+  else if (pressed.atkl || pressed.atkr) me.queuedSide = pressed.atkr ? 1 : -1;
+  punchT += dt; smackN = 0;
+  if (hitStop > 0) {   // 命中停頓：人和跑道凍住，特效照常
+    hitStop -= dt;
+    for (const f of S.fx) if (f.fol) f.t = Math.min(f.life * .98, f.t + dt);
+    for (const n of S.nums) n.t = Math.min(.85, n.t + dt);
+    return;
+  }
+  zoomP *= Math.pow(.00002, dt);
+  S.t += dt;
+  const pin = me.finished ? { up: false, down: false, steer: 0 } : playerInput();
+  if (!me.finished) {
+    if (pressed.sp && special(me)) me.queuedSide = 0;
+    const held = keys.atkl && keys.atkr ? me.atkSide : keys.atkl ? -1 : keys.atkr ? 1 : 0;
+    const side = me.queuedSide || held;
+    if (side && me.atkCd <= 0 && attack(me, side)) me.queuedSide = 0;
+  }
+  for (const r of R) updateRunner(r, dt, r.isPlayer ? pin : aiInput(r, dt));
+  // 互相推擠，不會疊在一起
+  for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) {
+    const a = R[i], b = R[j]; if (a.ko || b.ko) continue;
+    const dz = wrapRel(a.dist - b.dist); if (dz > 160 || dz < -160) continue;
+    const dx = a.x - b.x, mn = .12 * Math.max(a.scale, b.scale);
+    if (Math.abs(dx) < mn) { const p = (mn - Math.abs(dx)) * .5 * (dx >= 0 ? 1 : -1); a.x += p; b.x -= p; }
+  }
+  // 圈數與終點
+  for (const r of R) {
+    const lap = Math.floor(r.dist / LEN);
+    if (lap > r.lap) {
+      r.lap = lap;
+      if (r.isPlayer && lap < LAPS) {
+        S.banner = { t: lap === LAPS - 1 ? '最後一圈' : '第 ' + (lap + 1) + ' 圈', sub: lap === LAPS - 1 ? '最後衝刺！擋路的全部打飛！' : '還剩 ' + (LAPS - lap) + ' 圈・擊破 ' + me.kos + ' 人', t0: 0 };
+        SND.play('bell', .8);
+        if (lap === LAPS - 1) SND.setTempo(1.15);
+      }
+    }
+    if (!r.finished && !r.ko && r.dist >= LAPS * LEN) {
+      r.finished = true; r.finishT = S.t; if (r.type !== 'minion') S.placeOrder.push(r);
+      if (r.isPlayer) { S.over = .01; SND.play('finish'); S.msg = { t: '終點！第 ' + S.placeOrder.length + ' 名', life: 3 }; SND.music(S.placeOrder.length <= 3 ? 'win' : 'lose'); }
+    }
+  }
+  // 超越字卡、怪人從後面逼近的警告
+  if (!me.finished) for (const o of R) {
+    if (o === me || o.type === 'minion') continue;
+    const ahead = o.dist > me.dist;
+    if (o._ahead != null && o._ahead !== ahead && Math.abs(o.dist - me.dist) < 600 && S.t - (o._passT || -9) > 3) {
+      o._passT = S.t;
+      if (ahead) addFeed(o.name, o.key, '被超越', '#6d4c9f', 0, false);
+      else { addFeed(o.name, o.key, '超越', '#2e9e4f', 20, o.type !== 'hero'); me.pts += 20; }
+    }
+    o._ahead = ahead;
+    if ((o.type === 'kaijin' || o.type === 'boss') && !o.ko) {
+      const behind = me.dist - o.dist;
+      if (behind > 0 && behind < 2000 && o.speed > me.speed + 200 && S.t - (o._warnT || -99) > 25) { o._warnT = S.t; S.warn = { t: '⚠ ' + o.name + '逼近！', life: 2.4, t0: 0 }; SND.play('siren', .6); }
+    }
+  }
+  if (S.warn) { S.warn.life -= dt; S.warn.t0 += dt; if (S.warn.life <= 0) S.warn = null; }
+  if (S.banner) { S.banner.t0 += dt; if (S.banner.t0 > 2) S.banner = null; }
+  if (S.over > 0) { S.over += dt; if (S.over > 3 && !S.resultShown) showResult(); }
+  updateProj(dt);
+  updateTutorial(dt);
+  for (const f of S.fx) { f.t += dt; if (f.fol) { f.z = f.fol.dist; f.x = f.fol.x; } if (f.vz != null) { f.z += f.vz * dt; f.x += (f.vx || 0) * dt; f.y += (f.vy || 0) * dt; } }
+  S.fx = S.fx.filter(f => f.t < f.life); if (S.fx.length > 300) S.fx.splice(0, S.fx.length - 300);
+  for (const n of S.nums) n.t += dt; S.nums = S.nums.filter(n => n.t < .9);
+  for (const f of S.feed) { f.life -= dt; f.t += dt; } S.feed = S.feed.filter(f => f.life > 0);
+  if (S.comboPop != null) S.comboPop += dt;
+  if (S.comboT > 0) { S.comboT -= dt; if (S.comboT <= 0) S.combo = 0; }
+  if (S.targetT > 0) S.targetT -= dt;
+  for (const ob of OBS) if (ob.broken > 0) {
+    ob.broken -= dt; ob.vh -= 3600 * dt; ob.h = Math.max(0, ob.h + ob.vh * dt); ob.x += ob.vx * dt; ob.vx *= .97; ob.rot += dt * 8;
+    if (ob.broken <= 0) { ob.h = 0; ob.x = clamp(ob.x, -.9, .9); ob.rot = 0; }
+  }
+  if (S.msg) { S.msg.life -= dt; if (S.msg.life <= 0) S.msg = null; }
+  if (S.boostMsg > 0) S.boostMsg -= dt / .9;
+  // 鏡頭：跟著主角，衝刺時視角變廣
+  S.camX = lerp(S.camX, me.x * ROADW, 1 - Math.pow(.0005, dt));
+  camD += (CAMD - .05 * clamp((me.speed - 8000) / 2400, 0, 1) - .03 * clamp((me.speed - 10400) / 4000, 0, 1) - camD) * Math.min(1, dt * 4);
+  S.bgOff += segAt(Math.floor(me.dist / SEG)).curve * me.speed * dt * .0012;
+  S.cloudOff += dt * 6;
+  shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt);
+}
+
+/* ============================================================
+   第 12 章：繪圖——天空、遠景、跑道
+   ============================================================ */
+let P = [], basePct = 0, camZ = 0;
+// 世界座標換成螢幕座標（xw 橫向、z 與鏡頭距離、yw 高度）
+function scr(xw, z, yw) { const s = camD / z; return { x: K + (xw - S.camX) * s * K, y: Y0 + (CAMH - yw) * s * K, s }; }
+function tileImg(im, off, y, dh) {
+  const dw = im.width * dh / im.height;
+  let x = ((-off % dw) + dw) % dw - dw;
+  for (; x < W; x += dw) g.drawImage(im, x, y, dw, dh);
+}
+function drawBg() {
+  const sky = g.createLinearGradient(0, 0, 0, Y0);
+  sky.addColorStop(0, '#2f8fe8'); sky.addColorStop(1, '#bfe6ff');
+  g.fillStyle = sky; g.fillRect(0, 0, W, Y0 + 2);
+  g.imageSmoothingEnabled = true;
+  if (IMG.bg_clouds) { g.globalAlpha = .95; tileImg(IMG.bg_clouds, S.cloudOff - S.bgOff * 30, 20, 150); g.globalAlpha = 1; }
+  else {   // 沒有雲的圖：畫幾朵簡單的雲
+    g.fillStyle = '#fff';
+    for (let i = 0; i < 5; i++) { const x = ((i * 160 - S.cloudOff - S.bgOff * 30) % 800 + 800) % 800 - 100, y = 50 + (i % 3) * 45; g.beginPath(); g.ellipse(x, y, 50, 18, 0, 0, 7); g.ellipse(x + 30, y - 10, 30, 18, 0, 0, 7); g.fill(); }
+  }
+  if (IMG.bg_far) tileImg(IMG.bg_far, S.bgOff * 60, Y0 - 290, 300);
+  else {   // 沒有背景圖：畫遠山與校舍色塊
+    g.fillStyle = '#7cb36a'; g.beginPath(); g.moveTo(0, Y0);
+    for (let x = 0; x <= W; x += 30) g.lineTo(x, Y0 - 40 - Math.sin((x + S.bgOff * 60) / 70) * 18);
+    g.lineTo(W, Y0); g.fill();
+    g.fillStyle = '#f3ead8'; g.fillRect(((120 - S.bgOff * 60) % 700 + 700) % 700 - 100, Y0 - 110, 300, 90);
+    g.fillStyle = '#3f8f5a'; g.fillRect(((120 - S.bgOff * 60) % 700 + 700) % 700 - 110, Y0 - 120, 320, 14);
+  }
+}
+function computeSegs() {
+  camZ = S.me.dist - PZ;
+  const baseIdx = Math.floor(camZ / SEG); basePct = (camZ - baseIdx * SEG) / SEG;
+  let x = 0, dx = -segAt(baseIdx).curve * basePct;
+  P.length = 0;
+  for (let n = 0; n < DD; n++) { const seg = segAt(baseIdx + n), z1 = (n - basePct) * SEG; P.push({ seg, z1, z2: z1 + SEG, x1: x, x2: x + dx }); x += dx; dx += seg.curve; }
+}
+// 距離鏡頭 rel 的地方，跑道中心線的橫向偏移
+function curveAt(rel) { const t = rel / SEG + basePct, n = Math.floor(t); if (n < 0 || n >= P.length) return null; const p = P[n]; return lerp(p.x1, p.x2, t - n); }
+// 同顏色的梯形先收集起來，最後一次填滿（手機才不會卡）
+const RB = [{}, {}, {}, {}, {}, {}];   // 圖層：草地、路緣、紅色 PU 跑道、白色分道線、起跑線、終點格紋
+function qAdd(L, c, x1, y1, w1, a, b, x2, y2, w2) { (RB[L][c] || (RB[L][c] = [])).push(x1 + a * w1, y1, x2 + a * w2, y2, x2 + b * w2, y2, x1 + b * w1, y1); }
+function drawRoad() {
+  g.fillStyle = '#4a9e43'; g.fillRect(0, Y0, W, H - Y0);
+  for (let n = P.length - 1; n >= 0; n--) {
+    const p = P[n]; if (p.z2 <= 30) continue;
+    const a = scr(p.x1, Math.max(p.z1, 30), 0), b = scr(p.x2, p.z2, 0);
+    if (b.y >= H + 2) continue;
+    const w1 = ROADW * a.s * K, w2 = ROADW * b.s * K, alt = Math.floor(p.seg.i / 6) % 2, si = p.seg.i;
+    const gc = alt ? '#3f8f3a' : '#4a9e43'; (RB[0][gc] || (RB[0][gc] = [])).push(0, b.y, W, b.y, W, a.y + 1, 0, a.y + 1);
+    // 水泥路緣（白灰交錯）→ 紅色 PU 跑道（深淺交錯）→ 白色分道線，就像真的學校操場
+    qAdd(1, Math.floor(si / 3) % 2 ? '#e8e4da' : '#a9a39a', a.x, a.y, w1, -1.3, 1.3, b.x, b.y, w2);
+    qAdd(2, alt ? '#b8473b' : '#c9564a', a.x, a.y, w1, -1.22, 1.22, b.x, b.y, w2);
+    for (let i = 0; i <= LANES; i++) { const lx = -1.16 + i * (2.32 / LANES), lw = i === 0 || i === LANES ? .022 : .014; qAdd(3, '#fdfaf2', a.x, a.y, w1, lx - lw, lx + lw, b.x, b.y, w2); }
+    // 起跑線：一條粗白線；終點（最後一圈結束的地方）才是黑白格
+    if (si < 2) qAdd(4, '#fdfaf2', a.x, a.y, w1, -1.16, 1.16, b.x, b.y, w2);
+  }
+  for (const layer of RB) for (const c in layer) {
+    const q = layer[c]; if (!q.length) continue;
+    g.fillStyle = c; g.beginPath();
+    for (let i = 0; i < q.length; i += 8) { g.moveTo(q[i], q[i + 1]); g.lineTo(q[i + 2], q[i + 3]); g.lineTo(q[i + 4], q[i + 5]); g.lineTo(q[i + 6], q[i + 7]); g.closePath(); }
+    g.fill(); q.length = 0;
+  }
+}
+
+/* ============================================================
+   第 13 章：繪圖——角色、道具、投射物、特效
+   全部依照遠近排序，遠的先畫
+   ============================================================ */
+// 白色剪影快取：第一次用到某張圖時做一份全白的版本，之後重複使用
+const WHITE = new Map();
+function whiteOf(im) {
+  let c = WHITE.get(im);
+  if (!c) {
+    c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const x = c.getContext('2d');
+    x.drawImage(im, 0, 0);
+    x.globalCompositeOperation = 'source-atop';
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    WHITE.set(im, c);
+  }
+  return c;
+}
+// 選擇角色現在要播哪個動作、第幾格
+function poseOf(r) {
+  if (r.ko) return r.ko.h > 0 ? ['air', Math.floor((r.ko.airT || 0) * 8)] : ['down', 0];
+  if (r.sp) return ['super', Math.floor(r.sp.t * 8)];
+  if (r.atkT > 0) return ['atk', Math.floor((1 - r.atkT / ATK_T) * 4)];
+  if (r.hitT > 0 || r.stun > 0 || r.trip > 0) return ['hurt', 0];
+  return ['run', Math.floor(r.anim)];
+}
+function drawRunner(r, rel) {
+  const cx = curveAt(rel); if (cx == null) return;
+  const yw = r.ko ? r.ko.h : 0;
+  const p = scr(cx + r.x * ROADW, rel, yw), sc = p.s * K * UNIT * r.scale;
+  const A = AC_[r.key];
+  // 地上的影子
+  const gp = scr(cx + r.x * ROADW, rel, 0);
+  g.fillStyle = 'rgba(20,10,30,.3)'; g.beginPath(); g.ellipse(gp.x, gp.y, 60 * sc, 14 * sc, 0, 0, 7); g.fill();
+  if (r.inv > 0 && !r.ko && Math.floor(r.inv * 16) % 2) g.globalAlpha = .45;   // 無敵閃爍
+  const [anim, fr] = poseOf(r);
+  let hTop;
+  if (A && IMG[r.key + '_' + (A.anims[anim] ? anim : 'run')]) {
+    const an = A.anims[anim] ? anim : 'run', im = IMG[r.key + '_' + an], def = A.anims[an], fi = ((fr % def.frames) + def.frames) % def.frames;
+    const fw = A.frameW, fh = A.frameH;
+    g.save(); g.translate(p.x, p.y);
+    if (r.ko && r.ko.h > 0) { g.translate(0, -fh * .45 * sc); g.rotate(r.ko.spin); g.translate(0, fh * .45 * sc); }
+    if (anim === 'atk' && r.atkSide < 0) g.scale(-1, 1);          // 左打：圖片左右翻轉
+    g.imageSmoothingEnabled = true;
+    g.drawImage(im, fi * fw, 0, fw, fh, -A.anchorX * sc, -A.anchorY * sc, fw * sc, fh * sc);
+    // 被打中：疊一層預先做好的白色剪影（比每格套濾鏡省效能很多）
+    if (r.hitT > 0) { g.globalAlpha = .75; g.drawImage(whiteOf(im), fi * fw, 0, fw, fh, -A.anchorX * sc, -A.anchorY * sc, fw * sc, fh * sc); }
+    g.restore();
+    hTop = p.y - (A.anchorY - 20) * sc;
+  } else {
+    // 色塊代替：圓頭＋身體（美術還沒好時也能玩）
+    const h = (FALLBACK_H[r.type] || 240) * sc, bob = Math.sin(r.anim * Math.PI) * 4 * sc;
+    g.save(); g.translate(p.x, p.y);
+    if (r.ko && r.ko.h > 0) { g.translate(0, -h / 2); g.rotate(r.ko.spin); g.translate(0, h / 2); }
+    g.lineWidth = Math.max(2, 6 * sc); g.strokeStyle = OUT;
+    g.fillStyle = r.hitT > 0 ? '#fff' : r.col;
+    g.beginPath(); g.roundRect(-h * .22, -h * .72 - bob, h * .44, h * .5, h * .1); g.fill(); g.stroke();
+    g.fillStyle = r.type === 'hero' ? '#282735' : r.col;
+    g.beginPath(); g.arc(0, -h * .8 - bob, h * .2, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#1fb5b5'; g.fillRect(-h * .18, -h * .24, h * .36, h * .14); g.strokeRect(-h * .18, -h * .24, h * .36, h * .14);
+    if (r.atkT > 0) { g.fillStyle = '#fff'; g.beginPath(); g.arc(r.atkSide * h * .35, -h * .55, h * .12, 0, 7); g.fill(); g.stroke(); }
+    g.restore();
+    hTop = p.y - h;
+  }
+  g.globalAlpha = 1;
+  r._sx = p.x; r._sy = hTop; r._sc = sc;
+  // 衝刺氣場
+  if (r.aura > .05 && !r.ko) { g.save(); g.globalAlpha = r.aura * .35; g.fillStyle = r.isPlayer ? '#7df0c9' : r.col; g.beginPath(); g.ellipse(p.x, (p.y + hTop) / 2, 80 * sc, (p.y - hTop) * .62, 0, 0, 7); g.fill(); g.restore(); }
+  // 怪人、魔王頭上的名字和血條
+  if ((r.type === 'kaijin' || r.type === 'boss') && rel < 5000 && !r.ko) {
+    const bw = 120, bx = p.x - bw / 2, by = hTop - 26;
+    g.fillStyle = OUT; g.fillRect(bx - 2, by - 2, bw + 4, 12); g.fillStyle = '#3a2f3f'; g.fillRect(bx, by, bw, 8);
+    g.fillStyle = r.type === 'boss' ? '#ff1744' : '#ff9100'; g.fillRect(bx, by, bw * clamp(r.hp / r.hpMax, 0, 1), 8);
+    txt(r.name, p.x, by - 6, 15, r.type === 'boss' ? '#ffccbc' : '#fff', 'center', 4);
+  }
+  // 對話泡泡
+  if (r.say && rel < 4500) bubble(r.say.t, p.x, hTop - (r.type === 'kaijin' || r.type === 'boss' ? 50 : 14), r.isPlayer);
+}
+function bubble(t, x, y, mine) {
+  g.font = '17px ' + FONT; const w = g.measureText(t).width + 22, h = 32;
+  x = clamp(x, w / 2 + 6, W - w / 2 - 6);
+  g.fillStyle = mine ? '#fffbe0' : '#fff'; g.strokeStyle = OUT; g.lineWidth = 3;
+  g.beginPath(); g.roundRect(x - w / 2, y - h, w, h, 12); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(x - 8, y - 2); g.lineTo(x, y + 10); g.lineTo(x + 8, y - 2); g.fill();
+  g.fillStyle = OUT; g.textAlign = 'center'; g.fillText(t, x, y - 9);
+}
+function drawProp(k, xw, rel, yw, scaleMul, frame, rot) {
+  const cx = curveAt(rel); if (cx == null) return;
+  const p = scr(cx + xw * ROADW, rel, yw || 0);
+  const im = IMG['props_' + k], def = (AW.props || {})[k];
+  const sc = p.s * K * UNIT * (PROP_SC[k] || 1) * (scaleMul || 1);
+  if (p.x < -400 || p.x > W + 400) return;
+  if (im && def) {
+    const fw = def.frameW || def.w, fh = def.frameH || def.h, fi = (frame || 0) % (def.frames || 1);
+    g.save(); g.translate(p.x, p.y); if (rot) g.rotate(rot);
+    g.drawImage(im, fi * fw, 0, fw, fh, -(def.anchorX ?? fw / 2) * sc, -(def.anchorY ?? fh) * sc, fw * sc, fh * sc);
+    g.restore();
+    return;
+  }
+  // 色塊代替
+  const size = { stage: [600, 360], bleachers: [520, 260], tree1: [260, 340], tree2: [260, 340], tree3: [260, 340], bamboo: [200, 380], flag: [80, 220], hurdle: [220, 150], cone: [90, 110] }[k] || [100, 100];
+  const w = size[0] * sc, h = size[1] * sc;
+  g.save(); g.translate(p.x, p.y); if (rot) g.rotate(rot);
+  g.lineWidth = Math.max(1.5, 5 * sc); g.strokeStyle = OUT;
+  if (k.startsWith('tree') || k === 'bamboo') { g.fillStyle = '#6d4c2f'; g.fillRect(-w * .08, -h * .4, w * .16, h * .4); g.fillStyle = k === 'bamboo' ? '#7cb342' : '#43a047'; g.beginPath(); g.ellipse(0, -h * .65, w * .48, h * .35, 0, 0, 7); g.fill(); g.stroke(); }
+  else if (k === 'cone') { g.fillStyle = '#ff7a1a'; g.beginPath(); g.moveTo(-w / 2, 0); g.lineTo(0, -h); g.lineTo(w / 2, 0); g.closePath(); g.fill(); g.stroke(); }
+  else if (k === 'hurdle') { g.fillStyle = '#fff'; g.fillRect(-w / 2, -h, w, h * .25); g.strokeRect(-w / 2, -h, w, h * .25); g.fillStyle = OUT; g.fillRect(-w / 2, -h, w * .06, h); g.fillRect(w / 2 - w * .06, -h, w * .06, h); }
+  else if (k === 'flag') { g.fillStyle = OUT; g.fillRect(-2, -h, 4, h); g.fillStyle = pick(LANE_COL); g.beginPath(); g.moveTo(0, -h); g.lineTo(w, -h * .85); g.lineTo(0, -h * .7); g.fill(); }
+  else { g.fillStyle = k === 'stage' ? '#f3ead8' : '#90a4ae'; g.fillRect(-w / 2, -h, w, h); g.strokeRect(-w / 2, -h, w, h); }
+  g.restore();
+}
+// 播放特效圖片的某一格（沒有圖時畫簡單圖形）
+function drawFxImg(key, prog, x, y, size, alpha) {
+  const im = IMG['fx_' + key], def = (AW.fx || {})[key];
+  g.save(); g.globalAlpha = alpha == null ? 1 : alpha;
+  if (im && def) {
+    const fw = def.frameW || def.w, fh = def.frameH || def.h, n = def.frames || 1, fi = Math.min(n - 1, Math.floor(prog * n));
+    g.drawImage(im, fi * fw, 0, fw, fh, x - size / 2, y - size * fh / fw / 2, size, size * fh / fw);
+  } else {
+    const r = size / 2 * (0.5 + prog * .5);
+    if (key === 'hit') { g.fillStyle = '#fff59d'; g.strokeStyle = OUT; g.lineWidth = 3; g.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, rr = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); g.stroke(); }
+    else if (key === 'splash') { g.fillStyle = '#4fc3f7'; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(x + Math.cos(i) * r * .8, y + Math.sin(i * 2) * r * .4, r * .2, 0, 7); g.fill(); } }
+    else if (key === 'bolt') { g.strokeStyle = '#ffeb3b'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); }
+    else if (key === 'ring') { g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.ellipse(x, y, r, r * .35, 0, 0, 7); g.stroke(); }
+    else { g.fillStyle = 'rgba(240,225,200,.8)'; g.beginPath(); g.arc(x, y, r * .6, 0, 7); g.fill(); }
+  }
+  g.restore();
+}
+function drawEntities() {
+  const items = [];
+  // 路邊裝飾
+  for (let n = P.length - 1; n >= 1; n--) {
+    const p = P[n];
+    for (const d of p.seg.deco) { const rel = p.z1; if (rel > 40) items.push({ rel, f: () => drawProp(d.k, d.x, rel, 0, 1, Math.floor(S.t * 4)) }); }
+  }
+  // 障礙物
+  for (const ob of OBS) { const rel = wrapRel(ob.z - camZ); if (rel > 40 && rel < (DD - 2) * SEG) items.push({ rel, f: () => drawProp(ob.k, ob.x, rel, ob.h, 1, 0, ob.rot) }); }
+  // 跑者
+  for (const r of S.R) { const rel = wrapRel(r.dist - camZ); if (rel > 40 && rel < (DD - 2) * SEG) items.push({ rel, f: () => drawRunner(r, rel) }); }
+  // 投射物
+  for (const pj of S.proj) {
+    const rel = wrapRel(pj.z - camZ); if (rel < 40 || rel > (DD - 2) * SEG) continue;
+    items.push({ rel, f: () => {
+      const cx = curveAt(rel); if (cx == null) return;
+      const p = scr(cx + pj.x * ROADW, rel, pj.y), im = IMG['proj_' + pj.k], def = (AW.proj || {})[pj.k], sc = p.s * K * UNIT * 1.3;
+      if (im && def) {
+        const fw = def.frameW || def.w, fh = def.frameH || def.h, n = def.frames || 1, fi = pj.ground ? Math.min(n - 1, Math.floor(pj.t / pj.life * n * 2)) : Math.floor(pj.t * 10) % n;
+        g.save(); g.translate(p.x, p.y); if (!pj.ground) g.rotate(pj.t * 12);
+        g.drawImage(im, fi * fw, 0, fw, fh, -fw * sc / 2, pj.ground ? -fh * sc : -fh * sc / 2, fw * sc, fh * sc); g.restore();
+      } else {
+        g.fillStyle = { shoot: '#8bc34a', shuttle: '#fff', bag: '#e53935', balloon: '#4fc3f7', pepper: '#43a047', carrot: '#ff7043', spark: '#ffeb3b' }[pj.k] || '#fff';
+        g.strokeStyle = OUT; g.lineWidth = 3;
+        g.beginPath(); if (pj.ground) { const hh = 200 * sc * Math.min(1, pj.t * 6); g.moveTo(p.x - 30 * sc, p.y); g.lineTo(p.x, p.y - hh); g.lineTo(p.x + 30 * sc, p.y); } else g.arc(p.x, p.y, Math.max(4, 30 * sc), 0, 7);
+        g.fill(); g.stroke();
+      }
+    } });
+  }
+  // 特效
+  for (const f of S.fx) {
+    if (f.k === 'swoosh') {   // 揮擊弧線：畫在出手的人身上
+      const o = f.owner, rel = wrapRel(o.dist - camZ); if (rel < 40) continue;
+      items.push({ rel: rel - 1, f: () => {
+        if (o._sx == null) return;
+        const pr = f.t / f.life, sc = o._sc || .5, R = (f.small ? 90 : 150) * sc * 2;
+        g.save(); g.globalAlpha = 1 - pr; g.strokeStyle = '#fff'; g.lineWidth = Math.max(3, 16 * sc); g.lineCap = 'round';
+        const cy = o._sy + (f.small ? 60 : 110) * sc * 2, a0 = f.side > 0 ? -2.4 : -.7, a1 = f.side > 0 ? -.2 + pr * .3 : -2.9 - pr * .3;
+        g.beginPath(); g.arc(o._sx, cy, R, Math.min(a0, a1), Math.max(a0, a1)); g.stroke(); g.restore();
+      } });
+      continue;
+    }
+    const rel = wrapRel(f.z - camZ); if (rel < 40 || rel > (DD - 2) * SEG) continue;
+    items.push({ rel: rel - 2, f: () => {
+      const cx = curveAt(rel); if (cx == null) return;
+      const p = scr(cx + f.x * ROADW, rel, f.y || 0), pr = f.t / f.life, base = p.s * K * UNIT;
+      if (f.k === 'tag') { txt(f.txt, p.x, p.y - pr * 40, 30, f.col, 'center', 6); return; }
+      if (f.k === 'zzz') { g.save(); g.globalAlpha = 1 - pr; txt('Z', p.x, p.y - pr * 30, Math.max(12, 90 * base), '#b39ddb', 'center', 4); g.restore(); return; }
+      const size = { hit: f.big ? 300 : 210, dust: f.small ? 90 : 150, splash: 260, ring: f.big ? 700 : 300, bolt: 420 }[f.k] || 150;
+      drawFxImg(f.k, pr, p.x, p.y, size * base, f.k === 'dust' || f.k === 'ring' ? 1 - pr : 1);
+    } });
+  }
+  items.sort((a, b) => b.rel - a.rel);
+  for (const it of items) it.f();
+  // 傷害數字往上飄
+  for (const n of S.nums) {
+    const r = n.r; if (r._sx == null) continue;
+    const pr = n.t / .9;
+    g.save(); g.globalAlpha = pr < .7 ? 1 : (1 - pr) / .3;
+    txt(n.txt, r._sx + (n.big ? 0 : 20), r._sy - 10 - pr * 50, n.big ? 34 : 26, n.col, 'center', 5); g.restore();
+  }
+}
+
+/* ============================================================
+   第 14 章：HUD——「竹仁國小運動會」風格
+   上方木框黑板記分板（號碼布、血量、體力、竹節絕招量表、圈數、時間）
+   下面一條跑道進度條；左側便利貼擊破紀錄；右側紅色連擊印章；
+   紅布條圈數、司令台大聲公廣播、起跑口令「各就各位、預備、砰！」
+   ============================================================ */
+const UI = {
+  wood: '#8a5a2e', woodDark: '#5b3716', board: '#2f5a3c', board2: '#264a31',
+  chalk: '#f4f1e6', chalkDim: '#c9d8c4', red: '#c62828', gold: '#f2b705',
+  bamboo: '#6fbf3c', bambooDark: '#3d7a22', paper: '#fdf6e3', ink: '#2b2118',
+};
+const HUD_FONT = '"jf-openhuninn-2.0","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
+function txt(t, x, y, size, col, align, stroke) {
+  g.font = size + 'px ' + FONT; g.textAlign = align || 'left'; g.lineJoin = 'round';
+  g.lineWidth = stroke == null ? Math.max(3, size * .22) : stroke; g.strokeStyle = OUT; if (g.lineWidth > 0) g.strokeText(t, x, y);
+  g.fillStyle = col; g.fillText(t, x, y);
+}
+// 粉筆字：黑板上用，沒有外框，帶一點粉筆的模糊感
+function chalk(t, x, y, size, col, align) {
+  g.font = size + 'px ' + HUD_FONT; g.textAlign = align || 'left';
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillText(t, x + 1, y + 1);
+  g.fillStyle = col || UI.chalk; g.fillText(t, x, y);
+}
+function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function portrait(key, x, y, s, round) {
+  const im = IMG['port_' + key];
+  g.save();
+  if (round) { g.beginPath(); g.arc(x + s / 2, y + s / 2, s / 2, 0, 7); g.clip(); }
+  g.fillStyle = '#d7ecd0'; g.fillRect(x, y, s, s);
+  if (im) { g.imageSmoothingEnabled = true; g.drawImage(im, x, y, s, s); }
+  else { g.fillStyle = CH[key].col; g.beginPath(); g.arc(x + s / 2, y + s / 2, s * .35, 0, 7); g.fill(); }
+  g.restore();
+  g.strokeStyle = UI.ink; g.lineWidth = 3;
+  if (round) { g.beginPath(); g.arc(x + s / 2, y + s / 2, s / 2, 0, 7); g.stroke(); } else g.strokeRect(x, y, s, s);
+}
+function fmtT(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+function rankOrder() { return S.placeOrder.concat(S.R.filter(r => !r.finished && r.type !== 'minion').sort((a, b) => b.dist - a.dist)); }
+
+// 粉筆畫的長條（血量、體力）
+function chalkBar(x, y, w, h, v, col, label) {
+  g.strokeStyle = UI.chalkDim; g.lineWidth = 2; rr(x, y, w, h, 4); g.stroke();
+  const fw = Math.max(0, (w - 4) * clamp(v, 0, 1));
+  g.fillStyle = col; rr(x + 2, y + 2, fw, h - 4, 3); g.fill();
+  // 粉筆斜線紋路
+  g.save(); rr(x + 2, y + 2, fw, h - 4, 3); g.clip(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2;
+  for (let i = -h; i < fw; i += 7) { g.beginPath(); g.moveTo(x + 2 + i, y + h); g.lineTo(x + 2 + i + h, y); g.stroke(); }
+  g.restore();
+  if (label) chalk(label, x - 26, y + h - 2, 17, UI.chalk);
+}
+// 竹節絕招量表：5 節竹子依序長滿，滿了會閃金光
+function bambooGauge(x, y, w, h, v, full) {
+  const n = 5, seg = w / n;
+  for (let i = 0; i < n; i++) {
+    const sx = x + i * seg, f = clamp(v * n - i, 0, 1);
+    g.fillStyle = '#1d3a26'; rr(sx + 1, y, seg - 4, h, 5); g.fill();
+    if (f > 0) {
+      const gr = g.createLinearGradient(0, y, 0, y + h);
+      if (full) { const b = .5 + Math.sin(S.t * 10) * .5; gr.addColorStop(0, '#fff6c2'); gr.addColorStop(1, b > .5 ? '#f2b705' : '#e08a00'); }
+      else { gr.addColorStop(0, '#b6f07c'); gr.addColorStop(1, UI.bambooDark); }
+      g.fillStyle = gr; rr(sx + 1, y, (seg - 4) * f, h, 5); g.fill();
+    }
+    g.strokeStyle = UI.ink; g.lineWidth = 2; rr(sx + 1, y, seg - 4, h, 5); g.stroke();
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(sx + seg - 6, y - 2, 3, h + 4);   // 竹節
+  }
+}
+
+// 上方記分板
+function drawScoreboard(me, place, total) {
+  const x = 6, y = 6, w = W - 12, h = 92;
+  // 木框＋黑板
+  g.fillStyle = UI.woodDark; rr(x, y, w, h, 10); g.fill();
+  g.fillStyle = UI.wood; rr(x + 3, y + 2, w - 6, h - 6, 8); g.fill();
+  const bg = g.createLinearGradient(0, y, 0, y + h); bg.addColorStop(0, UI.board); bg.addColorStop(1, UI.board2);
+  g.fillStyle = bg; rr(x + 9, y + 8, w - 18, h - 18, 4); g.fill();
+  // 左邊：號碼布（頭像＋名次）
+  const bx = x + 14, by = y + 11, bw = 116, bh = 70;
+  g.save(); g.translate(bx + bw / 2, by + bh / 2); g.rotate(-.03);
+  g.fillStyle = UI.paper; rr(-bw / 2, -bh / 2, bw, bh, 4); g.fill(); g.strokeStyle = '#b9ad94'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = '#9aa0a6'; for (const [px, py] of [[-bw / 2 + 6, -bh / 2 + 6], [bw / 2 - 6, -bh / 2 + 6], [-bw / 2 + 6, bh / 2 - 6], [bw / 2 - 6, bh / 2 - 6]]) { g.beginPath(); g.arc(px, py, 3, 0, 7); g.fill(); }   // 別針
+  g.restore();
+  portrait(me.key, bx + 6, by + 9, 50, true);
+  g.fillStyle = UI.red; g.font = '900 40px ' + FONT; g.textAlign = 'center'; g.fillText(String(place), bx + 89, by + 44);
+  g.fillStyle = UI.ink; g.font = '12px ' + HUD_FONT; g.fillText('名 / ' + total, bx + 89, by + 62);
+  // 中間：血量、體力、絕招竹節
+  const mx = x + 166;
+  chalkBar(mx, y + 14, 196, 16, me.hp / me.hpMax, me.hp / me.hpMax < .3 ? '#ff6b5e' : '#e8574a', '血');
+  chalkBar(mx, y + 38, 196, 12, me.stam / 100, me.tired ? (Math.floor(S.t * 6) % 2 ? '#e08a7a' : '#8c8c8c') : '#7cc6f2', me.tired ? '累' : '力');
+  const full = me.gauge >= 100 && !me.sp;
+  chalk('絕', mx - 26, y + 75, 17, full ? UI.gold : UI.chalk);
+  bambooGauge(mx, y + 58, 196, 18, me.gauge / 100, full);
+  // 右邊：圈數、碼錶、擊破、分數
+  const rx = x + w - 14;
+  chalk('第 ' + Math.min(LAPS, Math.floor(me.dist / LEN) + 1) + '/' + LAPS + ' 圈', rx, y + 30, 20, UI.chalk, 'right');
+  chalk('⏱ ' + fmtT(S.t), rx, y + 54, 18, UI.chalk, 'right');
+  chalk('擊破 ' + me.kos + '・' + me.pts + '分', rx, y + 77, 15, '#ffe08a', 'right');
+}
+
+// 記分板下面：跑道進度條（這一圈跑到哪裡，所有人的位置一目了然）
+function drawLapStrip(me) {
+  const x = 22, y = 104, w = W - 44, h = 16;
+  g.fillStyle = UI.ink; rr(x - 3, y - 3, w + 6, h + 6, 9); g.fill();
+  g.fillStyle = '#c9564a'; rr(x, y, w, h, 7); g.fill();
+  g.strokeStyle = '#fdfaf2'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 4, y + h / 2); g.lineTo(x + w - 4, y + h / 2); g.stroke();
+  // 終點旗（右端）
+  g.fillStyle = '#fff'; g.fillRect(x + w - 8, y, 8, h); g.fillStyle = '#111';
+  for (let i = 0; i < 4; i++) g.fillRect(x + w - 8 + (i % 2) * 4, y + i * 4, 4, 4);
+  const pos = r => x + 6 + (w - 18) * ((((r.dist % LEN) + LEN) % LEN) / LEN);
+  for (const r of S.R) {
+    if (r.isPlayer) continue;
+    const px = pos(r), big = r.type === 'boss' || r.type === 'kaijin';
+    g.fillStyle = r.type === 'minion' ? 'rgba(255,255,255,.55)' : r.col;
+    g.beginPath(); g.arc(px, y + h / 2, r.type === 'minion' ? 2 : big ? 5 : 4, 0, 7); g.fill();
+    if (big) { g.strokeStyle = UI.ink; g.lineWidth = 1.5; g.stroke(); }
+  }
+  // 玩家：頭像小圓牌＋三角箭頭
+  const px = pos(me);
+  g.fillStyle = UI.gold; g.beginPath(); g.moveTo(px - 6, y - 2); g.lineTo(px + 6, y - 2); g.lineTo(px, y + 6); g.fill();
+  portrait(me.key, px - 13, y - 30, 26, true);
+}
+
+// 左側便利貼：擊破紀錄，從左邊貼上來，微微歪斜
+const NOTE_COL = ['#fff59d', '#ffcdd2', '#c8e6c9', '#bbdefb'];
+function drawNotes() {
+  let ny = 176;
+  S.feed.forEach((f, i) => {
+    const tin = Math.min(1, f.t / .2), slide = (1 - tin) * (1 - tin) * -200;
+    g.save(); g.globalAlpha = clamp(f.life * 2, 0, 1);
+    g.translate(14 + slide, ny); g.rotate((i % 2 ? 1 : -1) * .04);
+    const w = 178, h = 34;
+    g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(3, 3, w, h);
+    g.fillStyle = NOTE_COL[(f.seed = f.seed ?? Math.floor(Math.random() * 4))]; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(w / 2 - 18, -5, 36, 10);    // 膠帶
+    g.font = '14px ' + HUD_FONT; g.textAlign = 'left'; g.fillStyle = f.tagCol; g.fillText(f.tag, 8, 22);
+    const tw = g.measureText(f.tag).width;
+    g.fillStyle = UI.ink; g.font = (f.big ? '15px ' : '14px ') + HUD_FONT; g.fillText(f.name, 14 + tw, 22);
+    if (f.pts) { g.textAlign = 'right'; g.fillStyle = '#b71c1c'; g.fillText('+' + f.pts, w - 7, 22); }
+    g.restore(); ny += 40;
+  });
+}
+
+// 右側紅色連擊印章
+function drawStamp() {
+  if (S.combo < 2) return;
+  const cp = S.comboPop == null ? 1 : S.comboPop, sc = cp < .12 ? 1.8 - cp * 6.6 : 1;
+  g.save(); g.translate(W - 74, 196); g.rotate(-.22); g.scale(sc, sc); g.globalAlpha = cp < .12 ? .6 : .92;
+  g.strokeStyle = UI.red; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 46, 0, 7); g.stroke();
+  g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 39, 0, 7); g.stroke();
+  g.fillStyle = UI.red; g.textAlign = 'center'; g.font = '900 40px ' + FONT; g.fillText(String(S.combo), 0, 10);
+  g.font = '15px ' + HUD_FONT; g.fillText('連擊', 0, 30); g.fillText(S.combo >= 10 ? '超神' : S.combo >= 5 ? '漂亮' : '不錯', 0, -22);
+  g.restore();
+}
+
+// 鎖定中的目標：掛在右側的小名牌
+function drawTargetTag() {
+  if (!S.target || S.targetT <= 0) return;
+  const t = S.target, x = W - 176, y = 260;
+  g.save(); g.globalAlpha = Math.min(1, S.targetT * 2);
+  g.strokeStyle = UI.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 84, y - 12); g.lineTo(x + 84, y); g.stroke();
+  g.fillStyle = UI.paper; rr(x, y, 168, 46, 8); g.fill(); g.stroke();
+  portrait(t.key, x + 6, y + 6, 34, true);
+  g.fillStyle = UI.ink; g.font = '14px ' + HUD_FONT; g.textAlign = 'left'; g.fillText(t.name, x + 46, y + 20);
+  g.fillStyle = '#ddd'; g.fillRect(x + 46, y + 28, 112, 9);
+  g.fillStyle = '#e8574a'; g.fillRect(x + 46, y + 28, 112 * clamp(t.hp / t.hpMax, 0, 1), 9);
+  g.strokeRect(x + 46, y + 28, 112, 9);
+  g.restore();
+}
+
+// 大字：奶油色字＋竹綠粗邊＋紅色落地影（和原版的橘色漸層區隔）
+function bigWord(t, y, size, p, opt) {
+  opt = opt || {};
+  const s = p < .15 ? .5 + p / .15 * .6 : p < .25 ? 1.1 - (p - .15) : 1, a = p > .8 ? (1 - p) / .2 : 1;
+  g.save(); g.globalAlpha = clamp(a, 0, 1); g.translate(W / 2, y); g.scale(s, s);
+  g.font = '900 ' + size + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.fillStyle = opt.shadow || '#8e1b1b'; g.fillText(t, 4, 6);
+  g.lineWidth = size * .22; g.strokeStyle = opt.edge || '#1f4d2b'; g.strokeText(t, 0, 0);
+  g.fillStyle = opt.fill || '#fff8e1'; g.fillText(t, 0, 0);
+  g.restore(); g.textBaseline = 'alphabetic';
+}
+
+// 起跑口令：各就各位 → 預備 → 砰！
+function drawStartCall() {
+  if (S.count > 0) {
+    const n = Math.ceil(S.count), p = 1 - (S.count - n + 1);
+    const word = n >= 3 ? '各就各位' : '預備';
+    // 白色圓形碼錶面
+    g.save(); g.translate(W / 2, 430);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.arc(4, 6, 78, 0, 7); g.fill();
+    g.fillStyle = UI.paper; g.beginPath(); g.arc(0, 0, 78, 0, 7); g.fill();
+    g.strokeStyle = UI.ink; g.lineWidth = 6; g.stroke();
+    g.strokeStyle = UI.red; g.lineWidth = 8; g.beginPath(); g.arc(0, 0, 66, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); g.stroke();
+    g.fillStyle = UI.ink; g.fillRect(-8, -92, 16, 14);
+    g.fillStyle = UI.ink; g.font = '900 84px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n <= 3 ? String(n) : '', 0, 6);
+    g.restore(); g.textBaseline = 'alphabetic';
+    bigWord(word, 300, 56, Math.min(.5, p));
+  } else if (S.t < 1.2) {
+    // 砰！鋸齒爆炸框＋煙霧
+    const p = S.t / 1.2;
+    g.save(); g.translate(W / 2, 400); g.globalAlpha = p > .75 ? (1 - p) / .25 : 1;
+    g.fillStyle = 'rgba(220,220,220,.8)';
+    for (let i = 0; i < 7; i++) { const a = i / 7 * 7, r = 70 + p * 90; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r * .6, 26 + p * 30, 0, 7); g.fill(); }
+    const sc = p < .12 ? .4 + p / .12 * .8 : 1.2 - Math.min(.2, (p - .12));
+    g.scale(sc, sc); g.rotate(-.08);
+    g.fillStyle = '#fff59d'; g.strokeStyle = UI.ink; g.lineWidth = 6; g.beginPath();
+    for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, r = i % 2 ? 72 : 118; g.lineTo(Math.cos(a) * r * 1.3, Math.sin(a) * r * .8); }
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = UI.red; g.font = '900 78px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('砰！', 0, 4);
+    g.restore(); g.textBaseline = 'alphabetic';
+  }
+}
+
+// 圈數紅布條：從上方垂下來
+function drawClothBanner() {
+  const b = S.banner; if (!b) return;
+  const p = b.t0 / 2, drop = p < .15 ? 1 - Math.pow(1 - p / .15, 3) : p > .85 ? 1 - (p - .85) / .15 : 1;
+  const y = -120 + drop * 290, w = 430, h = 74, x = W / 2 - w / 2;
+  g.save();
+  g.strokeStyle = '#6d4c2f'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 20, y); g.lineTo(x + 40, y - 200); g.moveTo(x + w - 20, y); g.lineTo(x + w - 40, y - 200); g.stroke();
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 6, y + 8, w, h);
+  g.fillStyle = UI.red; g.fillRect(x, y, w, h);
+  g.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < w; i += 22) g.fillRect(x + i, y, 2, h);   // 布紋
+  g.fillStyle = '#fff'; g.font = '900 40px ' + FONT; g.textAlign = 'center'; g.fillText(b.t + '　加油！', W / 2, y + 50);
+  g.fillStyle = UI.paper; rr(x + 40, y + h + 6, w - 80, 28, 6); g.fill();
+  g.fillStyle = UI.ink; g.font = '16px ' + HUD_FONT; g.fillText(b.sub, W / 2, y + h + 26);
+  g.restore();
+}
+
+// 司令台大聲公廣播（怪人從後面追上來的警告）
+function drawBroadcast() {
+  const wn = S.warn; if (!wn) return;
+  const a = Math.min(1, wn.t0 * 5, wn.life * 3), x = 70, y = 140;
+  g.save(); g.globalAlpha = a;
+  const t = wn.t.replace('⚠ ', '');
+  g.font = '16px ' + HUD_FONT; const w = g.measureText('廣播：' + t).width + 30;
+  g.fillStyle = UI.paper; g.strokeStyle = UI.ink; g.lineWidth = 3; rr(x, y, w, 32, 16); g.fill(); g.stroke();
+  g.fillStyle = UI.red; g.textAlign = 'left'; g.fillText('廣播：', x + 14, y + 22);
+  g.fillStyle = UI.ink; g.fillText(t, x + 14 + g.measureText('廣播：').width, y + 22);
+  // 大聲公
+  const shake = Math.sin(wn.t0 * 30) * 2;
+  g.translate(x - 30, y + 16 + shake); g.fillStyle = '#e0e0e0'; g.strokeStyle = UI.ink; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(-14, -7); g.lineTo(14, -18); g.lineTo(14, 18); g.lineTo(-14, 7); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = UI.red; g.fillRect(-22, -7, 9, 14); g.strokeRect(-22, -7, 9, 14);
+  g.strokeStyle = UI.red; g.lineWidth = 2; for (let i = 1; i <= 2; i++) { g.beginPath(); g.arc(16, 0, 6 + i * 6, -.7, .7); g.stroke(); }
+  g.restore();
+}
+
+function drawSpeedLines(a, sides) {
+  g.save(); g.globalAlpha = .7 * a; g.strokeStyle = '#fff'; g.lineCap = 'round';
+  const cx = W / 2, cy = Y0 + 40, t = performance.now() / 1000;
+  for (let i = 0; i < 22; i++) {
+    const an = i / 22 * Math.PI * 2 + Math.sin(i * 7.3) * .1, ph = (t * 3 + i * .37) % 1;
+    if (sides && Math.abs(Math.cos(an)) < .62) continue;
+    const r0 = 160 + ph * 230, r1 = r0 + 60 + (i % 3) * 30;
+    g.lineWidth = 2 + (i % 3) * 2; g.beginPath(); g.moveTo(cx + Math.cos(an) * r0, cy + Math.sin(an) * r0 * 1.4); g.lineTo(cx + Math.cos(an) * r1, cy + Math.sin(an) * r1 * 1.4); g.stroke();
+  }
+  g.restore();
+}
+
+function drawHUD() {
+  const me = S.me, order = rankOrder(), place = order.indexOf(me) + 1, total = order.length;
+  // 速度線先畫，才不會蓋到記分板
+  if (me.boost > 0) drawSpeedLines(Math.min(1, me.boost * 2));
+  else if (!me.ko && me.speed > 8600) drawSpeedLines(clamp((me.speed - 8600) / 1800, 0, 1) * .3, true);
+  drawScoreboard(me, place, total);
+  drawLapStrip(me);
+  drawNotes();
+  drawStamp();
+  drawTargetTag();
+  drawBroadcast();
+  drawStartCall();
+  if (S.boostMsg > 0) bigWord('加速！', 255, 52, 1 - S.boostMsg, { fill: '#e8ffd6' });
+  if (S.msg) bigWord(S.msg.t, 370, 40, .5);
+  drawClothBanner();
+  const full = me.gauge >= 100 && !me.sp, bs = $('bSp');
+  bs.classList.toggle('full', full); $('spPct').textContent = full ? 'OK!' : Math.floor(me.gauge) + '%';
+}
+
+function render() {
+  const sh = shake > 0 ? shake * 22 : 0, pk = Math.exp(-punchT * 14) * Math.cos(punchT * 34), z = 1 + zoomP;
+  g.setTransform(z, 0, 0, z, W / 2 * (1 - z) + rnd(-sh, sh) + punchX * pk, 640 * (1 - z) + rnd(-sh, sh) + punchY * pk);
+  computeSegs(); drawBg(); drawRoad(); drawEntities();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  if (flash > 0) { g.fillStyle = 'rgba(255,240,250,' + Math.min(.6, flash * 2) + ')'; g.fillRect(0, 0, W, H); }
+  if (!S.demo) { drawHUD(); drawTutorial(); }
+}
+
+/* ============================================================
+   第 14-2 章：新手引導（前兩場比賽在畫面下方提示操作）
+   ============================================================ */
+const IS_TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const TUT = [
+  { txt: IS_TOUCH ? '按「▶右打」把旁邊的考卷小怪打飛！' : '按 C 右打、Z 左打，把考卷小怪打飛！', done: me => me.kos >= 1, max: 25 },
+  { txt: IS_TOUCH ? '搖桿往上推可以衝刺，體力用完會累喔' : '按 ↑ 衝刺，體力用完會累喔', done: me => me._spr, max: 15 },
+  { txt: IS_TOUCH ? '絕招集滿了！按粉紅色的「絕招」' : '絕招集滿了！按 X 放絕招', done: me => !!me.sp, max: 20, wait: me => me.gauge >= 100 },
+];
+function startTutorial() { S.tut = store.get('runs', 0) < 2 ? { i: 0, t: 0 } : null; }
+function updateTutorial(dt) {
+  const tu = S.tut; if (!tu || tu.i >= TUT.length || S.count > 0) return;
+  const step = TUT[tu.i];
+  if (step.wait && !step.wait(S.me)) return;           // 還沒到該教的時候
+  tu.t += dt;
+  if (step.done(S.me) || tu.t > step.max) { tu.i++; tu.t = 0; if (tu.i <= TUT.length) SND.play('click', .6); }
+}
+function drawTutorial() {
+  const tu = S.tut; if (!tu || tu.i >= TUT.length || S.count > 0) return;
+  const step = TUT[tu.i]; if (step.wait && !step.wait(S.me)) return;
+  const a = Math.min(1, tu.t * 4), bob = Math.sin(S.t * 5) * 3;
+  g.save(); g.globalAlpha = a; g.font = '20px ' + FONT;
+  const w = g.measureText(step.txt).width + 40, x = W / 2 - w / 2, y = 600 + bob;
+  g.fillStyle = OUT; g.beginPath(); g.roundRect(x - 3, y - 3, w + 6, 50, 25); g.fill();
+  g.fillStyle = '#fffbe0'; g.beginPath(); g.roundRect(x, y, w, 44, 22); g.fill();
+  g.textAlign = 'center'; g.fillStyle = OUT; g.fillText(step.txt, W / 2, y + 29);
+  g.restore();
+}
+
+/* ============================================================
+   第 14-3 章：最佳紀錄（存在瀏覽器裡，換電腦或清除資料就會不見）
+   ============================================================ */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('zhuren_' + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
+  set(k, v) { try { localStorage.setItem('zhuren_' + k, JSON.stringify(v)); } catch (_) {} },
+};
+// 比較這一場和最佳紀錄，回傳破紀錄的項目
+function saveBest(hero, run) {
+  const best = store.get('best_' + hero, null), news = [];
+  const merged = best ? { ...best } : {};
+  if (run.finished && (!best || !best.time || run.time < best.time)) { merged.time = run.time; if (best) news.push('最快時間'); }
+  if (!best || run.place < best.place) { merged.place = run.place; if (best) news.push('最佳名次'); }
+  if (!best || run.pts > best.pts) { merged.pts = run.pts; if (best) news.push('最高分'); }
+  if (!best || run.combo > best.combo) { merged.combo = run.combo; if (best) news.push('最高連擊'); }
+  store.set('best_' + hero, merged);
+  store.set('runs', store.get('runs', 0) + 1);
+  return { best: merged, news, first: !best };
+}
+
+/* ============================================================
+   第 15 章：畫面流程（標題、選角、暫停、結算）
+   ============================================================ */
+// 標題與選角畫面的背景：一群人慢慢跑
+function startDemo() {
+  OBS = [];
+  const R = HEROES.concat(['pillow', 'mosquito', 'lunch', 'boss']).map((k, i) => makeRunner(k, false, i % LANES, 500 + i * 450));
+  for (let i = 0; i < 12; i++) R.push(makeRunner('minion', false, i % LANES, rnd(300, 6000)));
+  const me = makeRunner('arin', false, 2, 0); R.push(me);
+  S = { R, me, t: 0, count: 0, fx: [], proj: [], nums: [], feed: [], camX: 0, bgOff: 0, cloudOff: 0, placeOrder: [], demo: true };
+  camD = CAMD; zoomP = 0; punchT = 9;
+}
+function updateDemo(dt) {
+  S.t += dt;
+  for (const r of S.R) { r.speed = 5200 + (r === S.me ? 0 : (r.cruise % 7) * 60); r.dist += r.speed * dt; r.anim += dt * (2 + r.speed / 900); }
+  S.bgOff += segAt(Math.floor(S.me.dist / SEG)).curve * S.me.speed * dt * .0012; S.cloudOff += dt * 6;
+}
+function showResult() {
+  S.resultShown = true;
+  const order = rankOrder(), me = S.me, place = order.indexOf(me) + 1;
+  // 成績單：前三名先頒一張獎狀
+  const award = ['', '第一名', '第二名', '第三名'][place] || '';
+  $('resT').textContent = award ? me.name + ' 同學，表現優異！' : '第 ' + place + ' 名，下次再加油！';
+  $('resStamp').textContent = place === 1 ? '冠軍' : place <= 3 ? '優秀' : '完賽';
+  const cert = award ? `<div class="cert"><b>獎狀</b><div style="margin-top:4px">${me.name} 同學參加竹仁國小運動會大亂鬥<br>榮獲 <span style="color:#c62828;font-size:22px;font-weight:900">${award}</span>，特頒此狀，以資鼓勵。</div></div>` : '';
+  let rows = '<tr style="color:#8a6d3b"><td>名次</td><td>選手</td><td>時間</td><td>擊破</td></tr>';
+  order.slice(0, 11).forEach((r, i) => { rows += `<tr class="${r.isPlayer ? 'me' : ''}"><td>${i + 1}</td><td>${r.name}</td><td>${r.finished ? fmtT(r.finishT) : '—'}</td><td>${r.kos}</td></tr>`; });
+  // 最佳紀錄：和這個角色以前的成績比較
+  const rec = saveBest(me.key, { finished: me.finished, time: me.finishT, place, pts: me.pts, combo: S.bestCombo });
+  const b = rec.best;
+  const newTxt = rec.news.length ? `<div style="margin-top:6px;color:#2e6417;font-size:20px;font-weight:900">★ 新紀錄：${rec.news.join('、')}！</div>` : '';
+  if (rec.news.length) SND.play('ready');
+  $('resBody').innerHTML = cert + `<table>${rows}</table>` +
+    `<div style="margin-top:8px">分數 <b>${me.pts}</b>　擊破 <b>${me.kos}</b>　最高 <b>${S.bestCombo}</b> 連擊　被擊倒 <b>${me.downs}</b> 次</div>${newTxt}` +
+    `<div style="margin-top:6px;color:#6d5a3a;font-size:15px">${me.name}的最佳紀錄：${b.time ? fmtT(b.time) : '—'}・第 ${b.place} 名・${b.pts} 分・${b.combo} 連擊</div>`;
+  $('result').classList.add('on'); $('ctl').classList.remove('on');
+  state = 'result';
+}
+function bestLine(k) {
+  const b = store.get('best_' + k, null);
+  return b ? `<div class="mv" style="color:#8e1b1b;margin-top:2px">最佳：${b.time ? fmtT(b.time) : '—'}・第 ${b.place} 名・${b.pts} 分</div>` : '';
+}
+function buildSelect() {
+  const box = $('cards'); box.innerHTML = '';
+  for (const k of HEROES) {
+    const h = CH[k], d = document.createElement('div'); d.className = 'card' + (k === heroSel ? ' sel' : '');
+    const src = (AC_[k] && AC_[k].portrait) || '';
+    d.innerHTML = `${src ? `<img class="pic" src="${src}">` : `<div class="pic" style="background:${h.col}"></div>`}<div class="nm pop">${h.name}</div>`;
+    d.onclick = () => { heroSel = k; SND.play('click'); SND.play(h.atk.sfx, .8); document.querySelectorAll('.card').forEach(c => c.classList.remove('sel')); d.classList.add('sel'); showDetail(k); };
+    box.appendChild(d);
+  }
+  showDetail(heroSel);
+}
+// 選角畫面下方：選到的角色的招式說明和最佳紀錄
+function showDetail(k) {
+  const h = CH[k];
+  $('detail').innerHTML = `<div class="dn pop">${h.name}　<span style="font-size:18px">血量 ${h.hp}</span></div><div class="card"><div class="mv" style="background:none">${h.desc}</div></div>${bestLine(k)}`.replace('<div class="card">', '<div>');
+}
+function go() { SND.play('click'); $('select').classList.remove('on'); $('result').classList.remove('on'); $('ctl').classList.add('on'); startRace(); }
+function toSelect() { SND.pauseAll(false); SND.play('click'); $('result').classList.remove('on'); $('pause').classList.remove('on'); $('ctl').classList.remove('on'); S = null; state = 'select'; paused = false; $('select').classList.add('on'); buildSelect(); SND.music('title'); }
+function toggleMute() { $('bMute').textContent = SND.toggleMute() ? '🔇' : '🔊'; }
+$('bStart').onclick = () => { SND.play('click'); $('title').classList.remove('on'); $('select').classList.add('on'); state = 'select'; buildSelect(); };
+$('bGo').onclick = go;
+$('bAgain').onclick = go;
+$('bSel').onclick = toSelect;
+$('bPause').onclick = () => { if (state !== 'race' || paused) return; paused = true; $('pause').classList.add('on'); SND.pauseAll(true); };
+$('bResume').onclick = () => { paused = false; $('pause').classList.remove('on'); SND.pauseAll(false); last = performance.now(); };
+// 切到別的分頁或 App：比賽中自動暫停；不在比賽中就只讓聲音停住
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (state === 'race' && S && !S.demo) $('bPause').onclick(); else SND.pauseAll(true); }
+  else if (!paused) SND.pauseAll(false);
+});
+$('bQuit').onclick = toSelect;
+$('bMute').onclick = toggleMute;
+
+// 依照螢幕大小等比縮放 540x960 畫面
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); $('wrap').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* ============================================================
+   第 16 章：主迴圈與啟動
+   ============================================================ */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  try {
+    if (pressed.esc && state === 'race') (paused ? $('bResume') : $('bPause')).onclick();
+    if (pressed.mute) toggleMute();
+    if (state === 'select' && (pressed.left || pressed.right)) {
+      const i = (HEROES.indexOf(heroSel) + (pressed.right ? 1 : HEROES.length - 1)) % HEROES.length;
+      document.querySelectorAll('.card')[i].onclick();
+    }
+    if (pressed.enter) { if (state === 'title') $('bStart').onclick(); else if (state === 'select') go(); else if (state === 'result') go(); }
+    if (state === 'race' && S && !S.demo) { if (!paused) update(dt); render(); }
+    else if (state === 'result' && S) { for (const r of S.R) updateRunner(r, dt, r.isPlayer ? {} : aiInput(r, dt)); S.camX = lerp(S.camX, S.me.x * ROADW, .1); render(); }
+    else { if (!S || !S.demo) startDemo(); updateDemo(dt); render(); }
+  } catch (e) { console.error(e); }
+  for (const k in pressed) pressed[k] = false;
+  requestAnimationFrame(loop);
+}
+loadAll().then(() => { $('load').style.display = 'none'; requestAnimationFrame(loop); });
+</script>
+</body>
+</html>

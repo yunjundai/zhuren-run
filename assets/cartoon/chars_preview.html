@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>竹仁跑跑｜角色預覽</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#19262e;color:#f7f2df}
+body{margin:24px auto;padding:0 16px;max-width:1520px}
+section{margin-bottom:16px;padding:15px;border-radius:14px;background:#263741}
+h1,h2{margin:0 0 12px}h2{font-size:1.2rem}small{color:#bfcbd1}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:8px}
+figure{margin:0;padding:7px;border-radius:8px;background:#354954;text-align:center}
+canvas,img{width:100%;height:122px;object-fit:contain;display:block}
+.flip{transform:scaleX(-1)}
+button{font:inherit;margin:0 0 16px;padding:6px 14px}
+</style>
+</head>
+<body><h1>竹仁跑跑・角色預覽</h1><button type="button">暫停動畫</button><main></main>
+<script src="atlas_chars.js"></script>
+<script>
+const local = path => path.replace(/^assets\/cartoon\//, "");
+const labels = {run:"跑步", atk:"右打", hurt:"受擊", air:"打飛", down:"倒地", super:"絕招"};
+const tracks = [];
+for (const [id, actor] of Object.entries(window.ATLAS_CHARS)) {
+  const section = document.createElement("section");
+  const heading = document.createElement("h2");
+  heading.textContent = actor.name + " · " + id;
+  const row = document.createElement("div");
+  row.className = "row";
+  const tile = (element, label) => {
+    const figure = document.createElement("figure");
+    const caption = document.createElement("figcaption");
+    caption.textContent = label;
+    figure.append(element, caption);
+    row.append(figure);
+  };
+  const portrait = new Image();
+  portrait.src = local(actor.portrait);
+  portrait.alt = actor.name + "正面肖像";
+  tile(portrait, "肖像");
+  for (const [action, anim] of Object.entries(actor.anims)) {
+    const image = new Image();
+    image.src = local(anim.src);
+    const views = action === "atk" ? ["右打", "左打"] : [labels[action]];
+    for (const label of views) {
+      const canvas = document.createElement("canvas");
+      canvas.width = actor.frameW;
+      canvas.height = actor.frameH;
+      canvas.setAttribute("aria-label", actor.name + label);
+      if (label === "左打") canvas.classList.add("flip");
+      tile(canvas, label);
+      tracks.push({image, anim, canvas, context: canvas.getContext("2d"), previous: -1});
+    }
+  }
+  section.append(heading,row);
+  document.querySelector("main").append(section);
+}
+let paused = false, elapsed = 0, last = 0;
+const button = document.querySelector("button");
+button.onclick = () => {
+  paused = !paused;
+  button.textContent = paused ? "播放動畫" : "暫停動畫";
+};
+function draw(now) {
+  if (!paused && last) elapsed += now - last;
+  last = now;
+  for (const track of tracks) {
+    const {image, anim, canvas, context} = track;
+    const index = Math.floor(elapsed * anim.fps / 1000) % anim.frames;
+    if (!image.naturalWidth || track.previous === index) continue;
+    const {width,height} = canvas;
+    context.clearRect(0,0,width,height);
+    context.drawImage(image,index*width,0,width,height,0,0,width,height);
+    track.previous = index;
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></body></html>

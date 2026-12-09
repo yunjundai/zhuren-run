@@ -1,0 +1,397 @@
+{
+  "name": "竹仁跑跑",
+  "layout": "橫向單列，格與格之間沒有間隔。",
+  "assets": [
+    {
+      "path": "assets/characters/boy/run_back.png",
+      "width": 192,
+      "height": 48,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": 6,
+      "purpose": "阿仁背影，六格循環跑步。",
+      "fps": 10
+    },
+    {
+      "path": "assets/characters/boy/lean_left.png",
+      "width": 64,
+      "height": 48,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": 2,
+      "purpose": "阿仁向左換道，從預備到全幅傾斜。",
+      "fps": 8
+    },
+    {
+      "path": "assets/characters/boy/lean_right.png",
+      "width": 64,
+      "height": 48,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": 2,
+      "purpose": "阿仁向右換道，從預備到全幅傾斜。",
+      "fps": 8
+    },
+    {
+      "path": "assets/characters/boy/portrait.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "purpose": "阿仁選角用正面半身頭像。"
+    },
+    {
+      "path": "assets/characters/girl/run_back.png",
+      "width": 192,
+      "height": 48,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": 6,
+      "purpose": "小竹背影，六格循環跑步。",
+      "fps": 10
+    },
+    {
+      "path": "assets/characters/girl/lean_left.png",
+      "width": 64,
+      "height": 48,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": 2,
+      "purpose": "小竹向左換道，從預備到全幅傾斜。",
+      "fps": 8
+    },
+    {
+      "path": "assets/characters/girl/lean_right.png",
+      "width": 64,
+      "height": 48,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": 2,
+      "purpose": "小竹向右換道，從預備到全幅傾斜。",
+      "fps": 8
+    },
+    {
+      "path": "assets/characters/girl/portrait.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "purpose": "小竹選角用正面半身頭像。"
+    },
+    {
+      "path": "assets/characters/npc/npc_red/run_back.png",
+      "width": 192,
+      "height": 48,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": 6,
+      "purpose": "阿傑背影，六格循環跑步。",
+      "fps": 10
+    },
+    {
+      "path": "assets/characters/npc/npc_red/portrait.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "purpose": "阿傑正面半身頭像。"
+    },
+    {
+      "path": "assets/characters/npc/npc_blue/run_back.png",
+      "width": 192,
+      "height": 48,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": 6,
+      "purpose": "小晴背影，六格循環跑步。",
+      "fps": 11
+    },
+    {
+      "path": "assets/characters/npc/npc_blue/portrait.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "purpose": "小晴正面半身頭像。"
+    },
+    {
+      "path": "assets/characters/npc/npc_green/run_back.png",
+      "width": 192,
+      "height": 48,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": 6,
+      "purpose": "胖虎背影，六格循環跑步。",
+      "fps": 9
+    },
+    {
+      "path": "assets/characters/npc/npc_green/portrait.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "purpose": "胖虎正面半身頭像。"
+    },
+    {
+      "path": "assets/characters/npc/npc_orange/run_back.png",
+      "width": 192,
+      "height": 48,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": 6,
+      "purpose": "圓圓背影，六格循環跑步。",
+      "fps": 10
+    },
+    {
+      "path": "assets/characters/npc/npc_orange/portrait.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "purpose": "圓圓正面半身頭像。"
+    },
+    {
+      "path": "assets/characters/npc/npc_teacher/run_back.png",
+      "width": 192,
+      "height": 48,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": 6,
+      "purpose": "體育老師背影，六格循環跑步。",
+      "fps": 9
+    },
+    {
+      "path": "assets/characters/npc/npc_teacher/portrait.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "purpose": "體育老師正面半身頭像。"
+    },
+    {
+      "path": "assets/track/pu_track_light.png",
+      "width": 32,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 1,
+      "purpose": "淺色紅色 PU 跑道，可和另一色交錯拼接。"
+    },
+    {
+      "path": "assets/track/pu_track_dark.png",
+      "width": 32,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 1,
+      "purpose": "深色紅色 PU 跑道，可和另一色交錯拼接。"
+    },
+    {
+      "path": "assets/track/lane_line.png",
+      "width": 4,
+      "height": 32,
+      "frameWidth": 4,
+      "frameHeight": 32,
+      "frames": 1,
+      "purpose": "透明留邊的白色分道線。"
+    },
+    {
+      "path": "assets/track/finish_line.png",
+      "width": 64,
+      "height": 16,
+      "frameWidth": 64,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "可重複拼接的黑白終點格。"
+    },
+    {
+      "path": "assets/track/curb.png",
+      "width": 16,
+      "height": 16,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "白色頂面搭配灰色側面的跑道路緣。"
+    },
+    {
+      "path": "assets/background/sky.png",
+      "width": 320,
+      "height": 120,
+      "frameWidth": 320,
+      "frameHeight": 120,
+      "frames": 1,
+      "purpose": "抖色漸層與像素積雲。"
+    },
+    {
+      "path": "assets/background/school_skyline.png",
+      "width": 320,
+      "height": 64,
+      "frameWidth": 320,
+      "frameHeight": 64,
+      "frames": 1,
+      "purpose": "左右可拼接的校舍與竹林遠景。"
+    },
+    {
+      "path": "assets/background/grass_light.png",
+      "width": 32,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 1,
+      "purpose": "淺色草地，可和另一色交錯拼接。"
+    },
+    {
+      "path": "assets/background/grass_dark.png",
+      "width": 32,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 1,
+      "purpose": "深色草地，可和另一色交錯拼接。"
+    },
+    {
+      "path": "assets/ui/joystick_base.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "purpose": "半透明白色方向底座。"
+    },
+    {
+      "path": "assets/ui/joystick_knob.png",
+      "width": 32,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 1,
+      "purpose": "半透明白色搖桿滑塊。"
+    },
+    {
+      "path": "assets/ui/lap_badge.png",
+      "width": 64,
+      "height": 24,
+      "frameWidth": 64,
+      "frameHeight": 24,
+      "frames": 1,
+      "purpose": "無文字圈數徽章框。"
+    },
+    {
+      "path": "assets/ui/progress_frame.png",
+      "width": 160,
+      "height": 12,
+      "frameWidth": 160,
+      "frameHeight": 12,
+      "frames": 1,
+      "purpose": "進度條外框，內槽 152×8。"
+    },
+    {
+      "path": "assets/ui/progress_fill.png",
+      "width": 8,
+      "height": 8,
+      "frameWidth": 8,
+      "frameHeight": 8,
+      "frames": 1,
+      "purpose": "可水平重複的湖水綠進度填色。"
+    },
+    {
+      "path": "assets/ui/button.png",
+      "width": 96,
+      "height": 32,
+      "frameWidth": 96,
+      "frameHeight": 32,
+      "frames": 1,
+      "purpose": "無文字按鈕框。"
+    },
+    {
+      "path": "assets/ui/digits.png",
+      "width": 96,
+      "height": 12,
+      "frameWidth": 8,
+      "frameHeight": 12,
+      "frames": 12,
+      "purpose": "字格順序為 0123456789:/。"
+    },
+    {
+      "path": "assets/effects/dust.png",
+      "width": 64,
+      "height": 16,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 4,
+      "purpose": "腳步揚塵由團聚向外消散。",
+      "fps": 9
+    },
+    {
+      "path": "assets/effects/speed_lines.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "purpose": "四周放射的半透明速度線。"
+    }
+  ],
+  "npcCharacters": [
+    {
+      "id": "npc_red",
+      "name": "阿傑",
+      "description": "平頭男生，戴黑框眼鏡，白色紅袖紅領插肩 T 恤，湖水綠短褲兩側有白條紋。",
+      "runBack": "assets/characters/npc/npc_red/run_back.png",
+      "portrait": "assets/characters/npc/npc_red/portrait.png"
+    },
+    {
+      "id": "npc_blue",
+      "name": "小晴",
+      "description": "高馬尾女生，跑動時馬尾左右甩，白色藍袖藍領插肩 T 恤，湖水綠短褲。",
+      "runBack": "assets/characters/npc/npc_blue/run_back.png",
+      "portrait": "assets/characters/npc/npc_blue/portrait.png"
+    },
+    {
+      "id": "npc_green",
+      "name": "胖虎",
+      "description": "身形較寬的刺短髮男生，白色綠袖綠領插肩 T 恤，湖水綠短褲。",
+      "runBack": "assets/characters/npc/npc_green/run_back.png",
+      "portrait": "assets/characters/npc/npc_green/portrait.png"
+    },
+    {
+      "id": "npc_orange",
+      "name": "圓圓",
+      "description": "雙丸子頭女生，白色橘袖橘領插肩 T 恤，湖水綠短褲。",
+      "runBack": "assets/characters/npc/npc_orange/run_back.png",
+      "portrait": "assets/characters/npc/npc_orange/portrait.png"
+    },
+    {
+      "id": "npc_teacher",
+      "name": "體育老師",
+      "description": "身形較高，戴深藍鴨舌帽，穿白條紋深藍運動外套與長褲，胸前掛銀哨。",
+      "runBack": "assets/characters/npc/npc_teacher/run_back.png",
+      "portrait": "assets/characters/npc/npc_teacher/portrait.png"
+    }
+  ],
+  "documents": [
+    {
+      "path": "assets/manifest.json",
+      "purpose": "素材規格與文件索引。"
+    },
+    {
+      "path": "assets/preview.html",
+      "purpose": "深淺底色的四倍像素預覽與動作播放。"
+    },
+    {
+      "path": "assets/README.md",
+      "purpose": "風格、調色盤、用途和重建方式。"
+    },
+    {
+      "path": "assets/monsters/README.md",
+      "purpose": "下一階段的怪物資料夾說明。"
+    }
+  ]
+}

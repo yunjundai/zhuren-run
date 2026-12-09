@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>竹仁跑跑素材預覽</title>
+<style>
+body{margin:2rem auto;padding:0 1rem;max-width:1100px;background:#182b36;color:#f7f3de;font:1rem system-ui,sans-serif}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1rem}
+figure{margin:0;border:1px solid #4c6572;border-radius:12px;overflow:hidden;background:#223844}
+.viewport{height:170px;display:grid;place-items:center;background:repeating-conic-gradient(#dce5dc 0% 25%,#f4f6ee 0% 50%) 0 0/24px 24px}
+canvas{max-width:100%;max-height:100%;object-fit:contain}
+figcaption{padding:.65rem}
+</style>
+<h1>竹仁跑跑素材預覽</h1>
+<button type="button" id="toggle">暫停動畫</button>
+<main></main>
+<script src="atlas_world.js"></script>
+<script>
+const titles = {props:"道具", proj:"投射物", fx:"特效", bg:"背景"};
+const sprites = [];
+const toggle = document.querySelector("#toggle");
+let paused = false;
+let elapsed = 0;
+let previous;
+toggle.onclick = () => {
+  paused = !paused;
+  toggle.textContent = paused ? "播放動畫" : "暫停動畫";
+};
+for (const [category, entries] of Object.entries(window.ATLAS_WORLD)) {
+  const heading = document.createElement("h2");
+  heading.textContent = titles[category];
+  const section = document.createElement("section");
+  document.querySelector("main").append(heading, section);
+  for (const [name, spec] of Object.entries(entries)) {
+    const figure = document.createElement("figure");
+    const viewport = document.createElement("div");
+    viewport.className = "viewport";
+    const canvas = document.createElement("canvas");
+    const caption = document.createElement("figcaption");
+    canvas.width = spec.frameW ?? spec.w;
+    canvas.height = spec.frameH ?? spec.h;
+    caption.textContent = spec.frames > 1 ? name + " · " + spec.frames + " 格 / " + spec.fps + " fps" : name;
+    viewport.append(canvas);
+    figure.append(viewport, caption);
+    section.append(figure);
+    const image = new Image();
+    image.onload = () => sprites.push({ image, canvas, spec, ctx: canvas.getContext("2d"), drawn: -1 });
+    image.onerror = () => { caption.textContent += "（載入失敗）"; };
+    image.src = "../../" + spec.src;
+  }
+}
+function animate(now) {
+  if (!paused && previous !== undefined) elapsed += now - previous;
+  previous = now;
+  for (const sprite of sprites) {
+    const {image, canvas, spec, ctx} = sprite;
+    const frame = Math.floor(elapsed * spec.fps / 1000) % spec.frames;
+    if (sprite.drawn === frame) continue;
+    const {width, height} = canvas;
+    ctx.clearRect(0, 0, width, height);
+    ctx.drawImage(image, frame * width, 0, width, height, 0, 0, width, height);
+    sprite.drawn = frame;
+  }
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+</script>
+</html>
