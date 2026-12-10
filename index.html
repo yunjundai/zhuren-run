@@ -132,6 +132,16 @@ html,body{margin:0;height:100%;background:#1c2a1f;overflow:hidden;touch-action:n
 #ldBar{width:400px;height:34px;box-sizing:border-box;border:4px solid var(--ink);border-radius:17px;background:#1d3a26;overflow:hidden}
 #ldFill{display:block;width:0;height:100%;background:repeating-linear-gradient(90deg,#8ed55a 0 46px,#2e6417 46px 50px);transition:width .25s}
 #ldTip{font-size:18px;color:#c9d8c4}
+/* 開場動畫：蓋住整個螢幕（不受 540x960 縮放影響），播完或點一下就淡出 */
+#intro{position:fixed;inset:0;z-index:100;background:#000;transition:opacity .45s}
+#intro.out{opacity:0;pointer-events:none}
+#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#intro .ib{position:absolute;padding:10px 18px;font-weight:700;font-size:17px;line-height:1;color:#fff;background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.75);border-radius:22px;cursor:pointer;user-select:none;-webkit-user-select:none}
+#introSkip{right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom))}
+#introSnd{display:none;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top))}
+#introSnd.on{display:block}
+#introHint{position:absolute;left:0;right:0;bottom:max(70px,calc(env(safe-area-inset-bottom) + 64px));text-align:center;color:rgba(255,255,255,.85);font-size:15px;text-shadow:0 1px 3px #000;animation:introHint 3.2s forwards;pointer-events:none}
+@keyframes introHint{0%,70%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -186,6 +196,71 @@ html,body{margin:0;height:100%;background:#1c2a1f;overflow:hidden;touch-action:n
 
   <div id="load"><div>操場整理中… <span id="ldPct">0%</span></div><div id="ldBar"><i id="ldFill"></i></div><div id="ldTip">點一下畫面可以開啟音效</div></div>
 </div>
+
+<!-- 開場動畫（約 11 秒）：進入標題畫面前先播一次，點一下或按任意鍵跳過。網址加 ?skipintro 可以略過 -->
+<div id="intro">
+  <video id="introVid" playsinline webkit-playsinline preload="auto"></video>
+  <div id="introHint">點一下畫面跳過</div>
+  <div class="ib" id="introSnd">🔇 點這裡開聲音</div>
+  <div class="ib" id="introSkip">跳過 ▶▶</div>
+</div>
+<script>
+/* ============================================================
+   第 0 章：開場動畫
+   - 橫的螢幕播 16:9 版，直的螢幕播 9:16 版
+   - 瀏覽器不准有聲自動播放時，改成靜音播放，右上角給「開聲音」按鈕
+   - 播放期間擋住點擊和按鍵，避免誤按到底下的「報名參賽」
+   - 播完、點一下、按任意鍵、檔案壞掉或太久沒開始播，都會進標題畫面
+   ============================================================ */
+(function () {
+  const box = document.getElementById('intro');
+  const v = document.getElementById('introVid');
+  const snd = document.getElementById('introSnd');
+  if (/[?&](skipintro|nointro)\b/.test(location.search)) { box.remove(); return; }
+
+  let done = false, gesture = false, started = false;
+  // 擋住開場期間的按下事件（包含遊戲的「第一次點擊就開音樂」，不然音樂會疊在動畫上）
+  const swallow = e => { if (!done) e.stopImmediatePropagation(); };
+  const onKey = e => { if (done) return; e.stopImmediatePropagation(); e.preventDefault(); gesture = true; end(); };
+  addEventListener('pointerdown', swallow, true);
+  addEventListener('touchstart', swallow, true);
+  addEventListener('keydown', onKey, true);
+
+  function end() {
+    if (done) return;
+    done = true;
+    box.classList.add('out');
+    try { v.pause(); } catch (_) {}
+    removeEventListener('pointerdown', swallow, true);
+    removeEventListener('touchstart', swallow, true);
+    removeEventListener('keydown', onKey, true);
+    // 使用者有點過或按過，就順手把遊戲音效和標題音樂打開
+    if (gesture && typeof wakeAudio === 'function') { try { wakeAudio(); } catch (_) {} }
+    setTimeout(() => { v.removeAttribute('src'); try { v.load(); } catch (_) {} box.remove(); }, 500);
+  }
+
+  box.addEventListener('click', () => { gesture = true; end(); });
+  snd.addEventListener('click', e => {
+    e.stopPropagation(); gesture = true;
+    v.muted = false; snd.classList.remove('on');
+    v.play().catch(() => {});
+  });
+  v.addEventListener('playing', () => { started = true; });
+  v.addEventListener('ended', end);
+  v.addEventListener('error', end);
+  setTimeout(() => { if (!started) end(); }, 6000);   // 網路太慢：6 秒還沒開始就直接進遊戲
+  setTimeout(end, 18000);                              // 最長保險
+
+  const tag = innerWidth > innerHeight ? '16x9' : '9x16';
+  v.poster = 'assets/intro/poster_' + tag + '.jpg';
+  v.src = 'assets/intro/intro_' + tag + '.mp4';
+  v.muted = false;
+  v.play().catch(() => {
+    v.muted = true; snd.classList.add('on');
+    v.play().catch(end);                               // 連靜音都不能播（例如省電模式）就跳過
+  });
+})();
+</script>
 
 <!-- 美術圖集（由 tools/cartoon/ 的程式產生）。檔案不存在時，遊戲會用色塊代替 -->
 <script src="assets/cartoon/atlas_chars.js"></script>
