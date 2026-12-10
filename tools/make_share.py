@@ -97,15 +97,9 @@ def make_og():
         a = max(0, int(170 * (1 - x / 760)))
         sd.line([(x, 0), (x, H)], fill=(15, 10, 28, a))
     im.alpha_composite(shade)
-    # 紅布條標題（運動會風格）
-    d = ImageDraw.Draw(im)
-    d.line([(110, 0), (130, 70)], fill=(109, 76, 47), width=5); d.line([(560, 0), (540, 70)], fill=(109, 76, 47), width=5)
-    d.rectangle([66, 78, 616, 300], fill=(0, 0, 0, 90))
-    d.rectangle([56, 66, 606, 288], fill=(198, 40, 40), outline=(127, 16, 16), width=5)
-    for x in range(56, 606, 26):
-        d.line([(x, 66), (x, 288)], fill=(214, 70, 70), width=2)
-    d.text((331, 177), "竹仁跑跑", font=font(150), fill="white", anchor="mm", stroke_width=4, stroke_fill=(127, 16, 16))
-    d.text((76, 330), "竹仁國小 年度運動會", font=font(44), fill=(255, 248, 225), stroke_width=8, stroke_fill=(31, 77, 43))
+    # 主標題：兩行大字，「竹仁」橘黃漸層、「跑跑」湖水綠漸層（和遊戲標題畫面一致）
+    pop_text(im, (70, 60), "竹仁", 190, (255, 251, 224), (255, 138, 31))
+    pop_text(im, (70, 270), "跑跑", 190, (240, 255, 244), (11, 111, 111))
     d = ImageDraw.Draw(im)
     d.text((76, 500), "運動會大亂鬥！繞操場跑三圈，把怪物全部打飛！", font=font(34), fill=(255, 243, 214),
            stroke_width=6, stroke_fill=OUTLINE)

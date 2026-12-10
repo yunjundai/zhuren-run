@@ -59,10 +59,20 @@ html,body{margin:0;height:100%;background:#1c2a1f;overflow:hidden;touch-action:n
   background-image:repeating-linear-gradient(90deg,#fff1 0 2px,transparent 2px 22px)}
 .cloth::before,.cloth::after{content:"";position:absolute;top:-120px;width:3px;height:120px;background:#6d4c2f}
 .cloth::before{left:24px}.cloth::after{right:24px}
-#title .cloth{font-size:84px;letter-spacing:.12em;transform:rotate(-2deg);animation:swing 3s ease-in-out infinite}
+/* 小紅布條：「竹仁國小 年度運動會」 */
+#title .edition{font-size:22px;letter-spacing:.2em;padding:8px 24px 9px;transform:rotate(-2deg);animation:swing 3s ease-in-out infinite}
+#title .edition::before,#title .edition::after{top:-60px;height:60px}
 @keyframes swing{50%{transform:rotate(2deg)}}
-#title .edition{font-size:26px;margin-bottom:24px;color:#fff;text-shadow:0 2px 0 #1f4d2b,2px 0 0 #1f4d2b,-2px 0 0 #1f4d2b,0 -2px 0 #1f4d2b}
-#title .sub{font-size:20px;margin:26px 26px 22px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:10px 16px;line-height:1.6;box-shadow:4px 5px 0 #0003;transform:rotate(1deg)}
+/* 主標題：兩行大字，「竹仁」橘黃漸層、「跑跑」湖水綠漸層，外面一圈白邊、再一圈深色粗外框和落地影 */
+#title .logo{filter:drop-shadow(4px 0 0 #2a0a06) drop-shadow(-4px 0 0 #2a0a06) drop-shadow(0 4px 0 #2a0a06) drop-shadow(0 -4px 0 #2a0a06);margin:22px 0 0;font-size:132px;line-height:1.02;font-weight:900;letter-spacing:.04em;animation:logoPop .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes logoPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+#title .logo span{display:block;position:relative;-webkit-background-clip:text;background-clip:text;color:transparent}
+#title .logo span::before,#title .logo span::after{content:attr(data-t);position:absolute;left:0;right:0;top:0;z-index:-1;background:none}
+#title .logo span::before{color:#2a0a06;-webkit-text-stroke:26px #2a0a06;transform:translate(6px,9px)}
+#title .logo span::after{color:#fff;-webkit-text-stroke:12px #fff}
+#title .logo .l1{background-image:linear-gradient(#fffbe0 12%,#ffd23f 48%,#ff8a1f 88%)}
+#title .logo .l2{background-image:linear-gradient(#f0fff4 8%,#7df0c9 38%,#1fb5b5 70%,#0b6f6f 100%)}
+#title .sub{font-size:20px;margin:18px 26px 20px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:10px 16px;line-height:1.6;box-shadow:4px 5px 0 #0003;transform:rotate(1deg)}
 .keys{margin:18px 20px 40px;font-size:15px;line-height:1.7;color:#f4f1e6;background:var(--board);padding:10px 18px;border-radius:8px;border:6px solid var(--wood);box-shadow:0 4px 0 #5b3716}
 /* 選角：學生證 */
 #select{background:linear-gradient(var(--board),#22402b);justify-content:flex-start;padding-top:62px}
@@ -140,8 +150,8 @@ html,body{margin:0;height:100%;background:#1c2a1f;overflow:hidden;touch-action:n
   <div id="title" class="scr on">
     <div class="flags"></div>
     <div class="track"></div>
-    <div class="edition">竹仁國小 年度運動會</div>
-    <div class="cloth">竹仁跑跑</div>
+    <div class="cloth edition">竹仁國小 年度運動會</div>
+    <h1 class="logo"><span class="l1" data-t="竹仁">竹仁</span><span class="l2" data-t="跑跑">跑跑</span></h1>
     <div class="sub">運動會大亂鬥！繞操場跑三圈<br>把考卷小怪、怪人、段考大魔王全部打飛！</div>
     <button class="btn" id="bStart">報名參賽</button>
     <div class="keys">手機：左邊搖桿移動（往上推衝刺）・右邊按鈕出招<br>電腦：方向鍵／WASD、Z 左打、C 右打、X 絕招、M 靜音</div>
